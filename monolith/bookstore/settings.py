@@ -91,7 +91,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'monolith_db',  # Tên DB bạn tạo
         'USER': 'root',  # Username MySQL
-        'PASSWORD': '24102004dz',  # Password MySQL
+        'PASSWORD': '',  # Password MySQL
         'HOST': 'localhost',
         'PORT': '3306',
     }
