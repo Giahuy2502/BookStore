@@ -4,13 +4,96 @@
 
 {% block extra_css %}
 <style>
+    .register-wrapper {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        min-height: calc(100vh - 200px);
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    .register-left {
+        background: linear-gradient(135deg, #1a7f7e 0%, #0d4d4c 100%);
+        padding: 60px 50px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        color: white;
+    }
+    
+    .register-left h3 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        line-height: 1.4;
+    }
+    
+    .register-left p {
+        font-size: 16px;
+        line-height: 1.8;
+        margin-bottom: 30px;
+        opacity: 0.95;
+    }
+    
+    .feature-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .feature-list li {
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        font-size: 15px;
+    }
+    
+    .feature-list li:before {
+        content: "✓";
+        display: inline-block;
+        width: 28px;
+        height: 28px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        text-align: center;
+        line-height: 28px;
+        margin-right: 12px;
+        font-weight: 700;
+    }
+    
+    .register-right {
+        padding: 60px 50px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow-y: auto;
+        max-height: calc(100vh - 200px);
+    }
+    
     .form-container {
-        max-width: 500px;
-        margin: 0 auto;
+        max-width: 100%;
+    }
+    
+    .form-header {
+        margin-bottom: 35px;
+    }
+    
+    .form-header h2 {
+        color: #1a7f7e;
+        font-size: 28px;
+        margin-bottom: 8px;
+        font-weight: 700;
+    }
+    
+    .form-header p {
+        color: #888;
+        font-size: 15px;
     }
     
     .form-group {
-        margin-bottom: 20px;
+        margin-bottom: 22px;
     }
     
     .form-group label {
@@ -18,86 +101,162 @@
         margin-bottom: 8px;
         font-weight: 600;
         color: #333;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
     
     .form-group input {
         width: 100%;
-        padding: 12px;
-        border: 2px solid #e0e0e0;
-        border-radius: 5px;
-        font-size: 16px;
-        transition: border-color 0.3s;
+        padding: 14px 16px;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        background-color: #fafafa;
+        font-family: inherit;
+    }
+    
+    .form-group input::placeholder {
+        color: #999;
     }
     
     .form-group input:focus {
         outline: none;
-        border-color: #667eea;
-    }
-    
-    .form-header {
-        text-align: center;
-        margin-bottom: 30px;
-    }
-    
-    .form-header h2 {
-        color: #667eea;
-        font-size: 32px;
-        margin-bottom: 10px;
+        border-color: #1a7f7e;
+        background-color: #fff;
+        box-shadow: 0 0 0 3px rgba(26, 127, 126, 0.08);
     }
     
     .errorlist {
         list-style: none;
-        color: #dc3545;
-        margin: 5px 0;
-        font-size: 14px;
+        color: #d9534f;
+        margin: 8px 0 15px 0;
+        font-size: 13px;
+        background-color: #f2dede;
+        padding: 12px;
+        border-radius: 4px;
+        border-left: 4px solid #d9534f;
+    }
+    
+    .errorlist li {
+        margin-bottom: 5px;
+    }
+    
+    .form-actions {
+        margin-top: 30px;
+    }
+    
+    .btn[type="submit"] {
+        width: 100%;
+        padding: 14px 24px;
+        background: linear-gradient(135deg, #1a7f7e 0%, #0d4d4c 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn[type="submit"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26, 127, 126, 0.3);
     }
     
     .form-footer {
+        margin-top: 25px;
         text-align: center;
-        margin-top: 20px;
+        border-top: 1px solid #e0e0e0;
+        padding-top: 20px;
+    }
+    
+    .form-footer p {
+        font-size: 14px;
+        color: #666;
     }
     
     .form-footer a {
-        color: #667eea;
+        color: #1a7f7e;
         text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
     }
     
     .form-footer a:hover {
-        text-decoration: underline;
+        color: #0d4d4c;
+    }
+    
+    @media (max-width: 768px) {
+        .register-wrapper {
+            grid-template-columns: 1fr;
+            min-height: auto;
+        }
+        
+        .register-left {
+            padding: 40px 30px;
+            display: none;
+        }
+        
+        .register-right {
+            padding: 40px 30px;
+            max-height: none;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="form-container">
-    <div class="form-header">
-        <h2>Đăng ký tài khoản</h2>
-        <p>Tham gia cửa hàng sách của chúng tôi!</p>
+<div class="register-wrapper">
+    <div class="register-left">
+        <h3>Tham Gia BookStore Ngay!</h3>
+        <p>Tạo tài khoản của bạn và bắt đầu khám phá thế giới sách.</p>
+        
+        <ul class="feature-list">
+            <li>Truy cập kho sách phong phú</li>
+            <li>Quản lý đơn hàng một cách dễ dàng</li>
+            <li>Nhận khuyến nghị cá nhân hóa</li>
+            <li>Tăng tốc độ thanh toán</li>
+        </ul>
     </div>
     
-    <form method="post" action="{% url 'register' %}">
-        {% csrf_token %}
-        
-        <div class="form-group">
-            <label for="name">Họ và tên</label>
-            <input type="text" id="name" name="name" placeholder="Nhập họ tên của bạn" required>
+    <div class="register-right">
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Đăng Ký Tài Khoản</h2>
+                <p>Chỉ mất vài phút để bắt đầu</p>
+            </div>
+            
+            <form method="post" action="{% url 'register' %}">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="name">Họ và Tên</label>
+                    <input type="text" id="name" name="name" placeholder="John Doe" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="your@email.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Mật Khẩu</label>
+                    <input type="password" id="password" name="password" placeholder="Tối thiểu 6 ký tự" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn">Đăng Ký</button>
+                </div>
+            </form>
+            
+            <div class="form-footer">
+                <p>Đã có tài khoản? <a href="{% url 'login' %}">Đăng nhập tại đây</a></p>
+            </div>
         </div>
-        
-        <div class="form-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" placeholder="example@email.com" required>
-        </div>
-        
-        <div class="form-group">
-            <label for="password">Mật khẩu</label>
-            <input type="password" id="password" name="password" placeholder="Tối thiểu 6 ký tự" required>
-        </div>
-        
-        <button type="submit" class="btn" style="width: 100%;">Đăng ký</button>
-    </form>
-    
-    <div class="form-footer">
-        <p>Đã có tài khoản? <a href="{% url 'login' %}">Đăng nhập ngay</a></p>
     </div>
 </div>
 {% endblock %}
