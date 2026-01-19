@@ -1,15 +1,18 @@
 # Monolithic Architecture - BookStore
 
 ## Mô tả
+
 Ứng dụng BookStore được xây dựng theo kiến trúc Monolithic - toàn bộ chức năng nằm trong một ứng dụng Django duy nhất.
 
 ## Tính năng
+
 - 👤 **Quản lý người dùng**: Đăng ký, đăng nhập, đăng xuất
 - 📚 **Quản lý sách**: Xem danh sách sách, chi tiết sách
 - 🛒 **Giỏ hàng**: Thêm sách vào giỏ, xem giỏ hàng, xóa sản phẩm
 - 🔐 **Django Admin**: Quản trị hệ thống qua /admin/
 
 ## Yêu cầu hệ thống
+
 - Python 3.8+
 - MySQL 8.0+
 - pip (Python package manager)
@@ -17,12 +20,14 @@
 ## Cài đặt
 
 ### 1. Clone repository
+
 ```bash
 git clone <repository-url>
 cd assignment_01/monolith
 ```
 
 ### 2. Tạo môi trường ảo (khuyến nghị)
+
 ```bash
 # Windows
 python -m venv venv
@@ -34,6 +39,7 @@ source venv/bin/activate
 ```
 
 ### 3. Cài đặt dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -41,20 +47,24 @@ pip install -r requirements.txt
 ### 4. Thiết lập MySQL Database
 
 #### Tạo database
+
 Mở MySQL command line hoặc MySQL Workbench và chạy:
+
 ```sql
 CREATE DATABASE monolith_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 #### Cấu hình database connection
+
 Mở file `bookstore/settings.py` và kiểm tra phần DATABASES:
+
 ```python
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'monolith_db',
         'USER': 'root',           # Thay đổi nếu cần
-        'PASSWORD': '24102004dz',  # Thay đổi thành password MySQL của bạn
+        'PASSWORD': '',  # Thay đổi thành password MySQL của bạn
         'HOST': 'localhost',
         'PORT': '3306',
     }
@@ -64,25 +74,32 @@ DATABASES = {
 **Lưu ý**: Thay đổi `PASSWORD` thành mật khẩu MySQL của bạn!
 
 ### 5. Chạy migrations
+
 ```bash
 python manage.py makemigrations
 python manage.py migrate
 ```
 
 ### 6. Tạo superuser (cho Django Admin)
+
 ```bash
 python manage.py createsuperuser
 ```
+
 Nhập thông tin:
+
 - Email: admin@bookstore.com
 - Name: Admin
 - Password: (tùy chọn)
 
 ### 7. Populate dữ liệu mẫu (sách)
+
 ```bash
 python manage.py shell
 ```
+
 Sau đó chạy các lệnh sau trong shell:
+
 ```python
 from books.models import Book
 
@@ -109,6 +126,7 @@ exit()
 ```
 
 ### 8. Chạy server
+
 ```bash
 python manage.py runserver 8000
 ```
@@ -116,31 +134,38 @@ python manage.py runserver 8000
 ## Sử dụng
 
 ### Web Application
+
 Truy cập: **http://localhost:8000/**
 
 #### Đăng ký tài khoản mới
+
 1. Click "Đăng ký" trên trang chủ
 2. Nhập thông tin: Name, Email, Password
 3. Đăng nhập với tài khoản vừa tạo
 
 #### Mua sách
+
 1. Đăng nhập vào hệ thống
 2. Click "Xem sách" để xem danh sách
 3. Click "Thêm vào giỏ" để thêm sách
 4. Click "Giỏ hàng" để xem các sản phẩm đã thêm
 
 ### Django Admin
+
 Truy cập: **http://localhost:8000/admin/**
+
 - Username/Email: admin@bookstore.com (hoặc superuser bạn tạo)
 - Password: (password bạn đã đặt)
 
 Quản lý:
+
 - Customers (tài khoản người dùng)
 - Books (sách)
 - Carts (giỏ hàng)
 - Cart Items (các sản phẩm trong giỏ)
 
 ## Cấu trúc thư mục
+
 ```
 monolith/
 ├── manage.py                 # Django management script
@@ -176,20 +201,24 @@ monolith/
 ## Models
 
 ### Customer (accounts/models.py)
+
 - **email**: EmailField (unique, primary key for login)
 - **name**: CharField
 - **password**: CharField (hashed)
 
 ### Book (books/models.py)
+
 - **title**: CharField
 - **author**: CharField
 - **price**: DecimalField
 - **stock**: IntegerField
 
 ### Cart (cart/models.py)
+
 - **customer**: ForeignKey to Customer
 
 ### CartItem (cart/models.py)
+
 - **cart**: ForeignKey to Cart
 - **book**: ForeignKey to Book
 - **quantity**: IntegerField
@@ -197,6 +226,7 @@ monolith/
 ## URLs
 
 ### Web Interface
+
 - `/` - Trang chủ
 - `/accounts/register/` - Đăng ký
 - `/accounts/login/` - Đăng nhập
@@ -211,26 +241,32 @@ monolith/
 ## Troubleshooting
 
 ### Lỗi kết nối MySQL
+
 ```
 django.db.utils.OperationalError: (2003, "Can't connect to MySQL server")
 ```
+
 **Giải quyết:**
+
 - Kiểm tra MySQL đã chạy: `mysql -u root -p`
 - Kiểm tra password trong `settings.py`
 - Kiểm tra database đã tạo: `SHOW DATABASES;`
 
 ### Lỗi "No module named 'MySQLdb'"
+
 ```bash
 pip install mysqlclient
 ```
 
 ### Reset database
+
 ```bash
 python manage.py flush
 python manage.py migrate
 ```
 
 ## Technology Stack
+
 - **Framework**: Django 5.2.10
 - **Database**: MySQL 8.0
 - **ORM**: Django ORM
@@ -238,6 +274,7 @@ python manage.py migrate
 - **Authentication**: Django AbstractBaseUser
 
 ## Đặc điểm Monolithic Architecture
+
 - ✅ Đơn giản, dễ phát triển
 - ✅ Dễ deploy (1 ứng dụng duy nhất)
 - ✅ Dễ debug và test
@@ -247,4 +284,5 @@ python manage.py migrate
 - ⚠️ Khó áp dụng công nghệ mới cho từng phần riêng
 
 ## License
+
 MIT License

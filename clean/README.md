@@ -1,15 +1,18 @@
 # Clean Architecture - BookStore
 
 ## Mô tả
+
 Ứng dụng BookStore được xây dựng theo kiến trúc Clean Architecture với phân tách rõ ràng các layer: Domain, Use Cases, Interfaces, Infrastructure, Framework.
 
 ## Tính năng
+
 - 👤 **Quản lý người dùng**: Đăng ký, đăng nhập, đăng xuất
 - 📚 **Quản lý sách**: Xem danh sách sách, chi tiết sách
 - 🛒 **Giỏ hàng**: Thêm sách vào giỏ, xem giỏ hàng, cập nhật, xóa sản phẩm
 - 🔐 **Django Admin**: Quản trị hệ thống qua /admin/
 
 ## Yêu cầu hệ thống
+
 - Python 3.8+
 - MySQL 8.0+
 - pip (Python package manager)
@@ -33,26 +36,31 @@
 ### Layer Responsibilities
 
 **Domain Layer** (`domain/entities.py`)
+
 - Các entity thuần túy (dataclasses)
 - Không phụ thuộc bất kỳ framework nào
 - Entities: Customer, Book, Cart, CartItem
 
 **Use Cases Layer** (`usecases/`)
+
 - Business logic của ứng dụng
 - Độc lập với framework và database
 - Use Cases: RegisterCustomer, Login, AddToCart, ViewCart...
 
 **Interfaces Layer** (`interfaces/repositories.py`)
+
 - Abstract base classes (ABC)
 - Định nghĩa contracts cho repositories
 - CustomerRepository, BookRepository, CartRepository
 
 **Infrastructure Layer** (`infrastructure/`)
+
 - Implementations cụ thể của repositories
 - Django ORM models và repositories
 - Tương tác với database
 
 **Framework Layer** (`framework/`)
+
 - Django web application
 - Views, URLs, Templates
 - Gọi use cases và truyền repositories
@@ -60,12 +68,14 @@
 ## Cài đặt
 
 ### 1. Clone repository
+
 ```bash
 git clone <repository-url>
 cd assignment_01/clean
 ```
 
 ### 2. Tạo môi trường ảo (khuyến nghị)
+
 ```bash
 # Windows
 python -m venv venv
@@ -77,6 +87,7 @@ source venv/bin/activate
 ```
 
 ### 3. Cài đặt dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -84,20 +95,24 @@ pip install -r requirements.txt
 ### 4. Thiết lập MySQL Database
 
 #### Tạo database
+
 Mở MySQL command line hoặc MySQL Workbench và chạy:
+
 ```sql
 CREATE DATABASE clean_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 #### Cấu hình database connection
+
 Mở file `framework/bookstore_clean/settings.py` và kiểm tra phần DATABASES:
+
 ```python
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'clean_db',
         'USER': 'root',           # Thay đổi nếu cần
-        'PASSWORD': '24102004dz',  # Thay đổi thành password MySQL của bạn
+        'PASSWORD': '',  # Thay đổi thành password MySQL của bạn
         'HOST': 'localhost',
         'PORT': '3306',
     }
@@ -107,6 +122,7 @@ DATABASES = {
 **Lưu ý**: Thay đổi `PASSWORD` thành mật khẩu MySQL của bạn!
 
 ### 5. Chạy migrations
+
 ```bash
 cd framework
 python manage.py makemigrations
@@ -114,19 +130,25 @@ python manage.py migrate
 ```
 
 ### 6. Tạo superuser (cho Django Admin)
+
 ```bash
 python manage.py createsuperuser
 ```
+
 Nhập thông tin:
+
 - Email: admin@bookstore.com
 - Name: Admin
 - Password: (tùy chọn)
 
 ### 7. Populate dữ liệu mẫu (sách)
+
 ```bash
 python manage.py shell
 ```
+
 Sau đó chạy các lệnh sau trong shell:
+
 ```python
 from infrastructure.django_models import BookModel
 
@@ -153,6 +175,7 @@ exit()
 ```
 
 ### 8. Chạy server
+
 ```bash
 python manage.py runserver 8001
 ```
@@ -160,25 +183,31 @@ python manage.py runserver 8001
 ## Sử dụng
 
 ### Web Application
+
 Truy cập: **http://localhost:8001/**
 
 #### Đăng ký tài khoản mới
+
 1. Click "Đăng ký" trên trang chủ
 2. Nhập thông tin: Name, Email, Password
 3. Đăng nhập với tài khoản vừa tạo
 
 #### Mua sách
+
 1. Đăng nhập vào hệ thống
 2. Click "Xem sách" để xem danh sách
 3. Click "Thêm vào giỏ" để thêm sách
 4. Click "Giỏ hàng" để xem các sản phẩm đã thêm
 
 ### Django Admin
+
 Truy cập: **http://localhost:8001/admin/**
+
 - Username/Email: admin@bookstore.com (hoặc superuser bạn tạo)
 - Password: (password bạn đã đặt)
 
 Quản lý:
+
 - Customers
 - Books
 - Carts
@@ -228,12 +257,15 @@ clean/
 ## Clean Architecture Principles
 
 ### 1. Dependency Rule
+
 Các dependencies chỉ đi vào trong, không bao giờ đi ra ngoài:
+
 - Framework → Infrastructure → Interfaces → Use Cases → Domain
 - Domain không biết gì về các layer bên ngoài
 - Use Cases không biết gì về database hay framework
 
 ### 2. Entities (Domain Layer)
+
 ```python
 @dataclass
 class Customer:
@@ -242,23 +274,27 @@ class Customer:
     email: str
     password_hash: str
 ```
+
 - Pure Python objects
 - Không phụ thuộc Django, MySQL hay bất kỳ thư viện nào
 
 ### 3. Use Cases (Business Logic)
+
 ```python
 class RegisterCustomerUseCase:
     def __init__(self, customer_repo: CustomerRepository):
         self.customer_repo = customer_repo
-    
+
     def execute(self, name: str, email: str, password: str) -> Customer:
         # Business logic here
         return customer
 ```
+
 - Nhận repository qua dependency injection
 - Có thể test độc lập với database
 
 ### 4. Repository Pattern
+
 ```python
 # Interface (ABC)
 class CustomerRepository(ABC):
@@ -273,6 +309,7 @@ class DjangoCustomerRepository(CustomerRepository):
 ```
 
 ### 5. Framework Layer (Django Views)
+
 ```python
 def register(request):
     repo = DjangoCustomerRepository()
@@ -291,15 +328,16 @@ def register(request):
 
 ## So sánh với Monolithic
 
-| Aspect | Monolithic | Clean Architecture |
-|--------|-----------|-------------------|
-| Coupling | Tight coupling | Loose coupling |
-| Testability | Khó test logic riêng | Dễ test từng layer |
-| Dependencies | Framework phụ thuộc trực tiếp | Dependency Inversion |
-| Maintainability | Khó khi project lớn | Dễ maintain |
-| Learning curve | Dễ học | Phức tạp hơn |
+| Aspect          | Monolithic                    | Clean Architecture   |
+| --------------- | ----------------------------- | -------------------- |
+| Coupling        | Tight coupling                | Loose coupling       |
+| Testability     | Khó test logic riêng          | Dễ test từng layer   |
+| Dependencies    | Framework phụ thuộc trực tiếp | Dependency Inversion |
+| Maintainability | Khó khi project lớn           | Dễ maintain          |
+| Learning curve  | Dễ học                        | Phức tạp hơn         |
 
 ## Dependencies
+
 ```
 Django==5.2.10
 mysqlclient==2.2.8
@@ -308,7 +346,9 @@ mysqlclient==2.2.8
 ## Troubleshooting
 
 ### Lỗi import modules
+
 Nếu gặp lỗi "No module named 'domain'" khi chạy Django:
+
 ```bash
 # Thêm parent directory vào PYTHONPATH
 export PYTHONPATH="${PYTHONPATH}:/path/to/clean"  # Linux/Mac
@@ -316,15 +356,18 @@ set PYTHONPATH=%PYTHONPATH%;C:\path\to\clean     # Windows
 ```
 
 Hoặc trong `framework/manage.py` đã có:
+
 ```python
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ```
 
 ### Lỗi kết nối MySQL
+
 Kiểm tra password trong `framework/bookstore_clean/settings.py`
 
 ### Reset database
+
 ```bash
 cd framework
 python manage.py flush
@@ -332,14 +375,17 @@ python manage.py migrate
 ```
 
 ## Technology Stack
+
 - **Framework**: Django 5.2.10
 - **Database**: MySQL 8.0
 - **Architecture Pattern**: Clean Architecture
 - **Design Patterns**: Repository Pattern, Dependency Injection
 
 ## References
+
 - [The Clean Architecture - Robert C. Martin](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
 - [Domain-Driven Design](https://en.wikipedia.org/wiki/Domain-driven_design)
 
 ## License
+
 MIT License

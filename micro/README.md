@@ -1,9 +1,11 @@
 # Microservices Architecture - BookStore
 
 ## Kiến trúc
+
 Hệ thống gồm 3 microservices độc lập và 1 Gateway:
 
 ### 1. Customer Service (Port 8002)
+
 - **Database**: customer_db
 - **Chức năng**: Quản lý tài khoản người dùng
 - **APIs**:
@@ -13,6 +15,7 @@ Hệ thống gồm 3 microservices độc lập và 1 Gateway:
   - GET `/api/customers/` - Danh sách customers
 
 ### 2. Book Service (Port 8003)
+
 - **Database**: book_db
 - **Chức năng**: Quản lý danh mục sách
 - **APIs**:
@@ -21,6 +24,7 @@ Hệ thống gồm 3 microservices độc lập và 1 Gateway:
   - PUT `/api/books/<id>/stock/` - Cập nhật tồn kho
 
 ### 3. Cart Service (Port 8004)
+
 - **Database**: cart_db
 - **Chức năng**: Quản lý giỏ hàng
 - **APIs**:
@@ -30,6 +34,7 @@ Hệ thống gồm 3 microservices độc lập và 1 Gateway:
   - PUT `/api/carts/items/<item_id>/update/` - Cập nhật số lượng
 
 ### 4. Gateway (Port 8005)
+
 - **Chức năng**: Web interface gọi các microservices
 - **Công nghệ**: Django + Requests library
 - **URL**: http://localhost:8005/
@@ -37,12 +42,14 @@ Hệ thống gồm 3 microservices độc lập và 1 Gateway:
 ## Cách chạy
 
 ### Cách 1: Tự động (Recommended)
+
 ```bash
 cd c:\assignment_01\micro
 start_all_services.bat
 ```
 
 ### Cách 2: Thủ công
+
 Mở 4 terminal riêng biệt:
 
 ```bash
@@ -66,11 +73,13 @@ python manage.py runserver 8005
 ## Thiết lập lần đầu
 
 ### 1. Cài đặt dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
 ### 2. Tạo databases trong MySQL
+
 ```sql
 CREATE DATABASE customer_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE book_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -78,19 +87,22 @@ CREATE DATABASE cart_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 ### 3. Cấu hình database password
+
 Mở các file settings và thay đổi password nếu cần:
+
 - `customer-service/customer_service/settings.py`
 - `book-service/book_service/settings.py`
 - `cart-service/cart_service/settings.py`
 
 Tìm section `DATABASES` và thay đổi `PASSWORD`:
+
 ```python
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'xxx_db',
         'USER': 'root',
-        'PASSWORD': '24102004dz',  # Thay đổi thành password MySQL của bạn
+        'PASSWORD': '',  # Thay đổi thành password MySQL của bạn
         'HOST': 'localhost',
         'PORT': '3306',
     }
@@ -98,6 +110,7 @@ DATABASES = {
 ```
 
 ### 4. Chạy migrations cho từng service
+
 ```bash
 # Customer Service
 cd customer-service
@@ -123,11 +136,14 @@ cd ..
 ### 5. Populate dữ liệu mẫu
 
 #### Tạo superuser cho Customer Service
+
 ```bash
 cd customer-service
 python manage.py shell
 ```
+
 Trong shell:
+
 ```python
 from customers.models import Customer
 from django.contrib.auth.hashers import make_password
@@ -144,6 +160,7 @@ exit()
 ```
 
 #### Tạo superuser cho Book Service
+
 ```bash
 cd book-service
 python manage.py createsuperuser --username admin --email admin@bookstore.com
@@ -151,6 +168,7 @@ python manage.py createsuperuser --username admin --email admin@bookstore.com
 ```
 
 #### Tạo superuser cho Cart Service
+
 ```bash
 cd cart-service
 python manage.py createsuperuser --username admin --email admin@bookstore.com
@@ -158,14 +176,18 @@ python manage.py createsuperuser --username admin --email admin@bookstore.com
 ```
 
 #### Populate sách vào Book Service
+
 ```bash
 cd book-service
 python populate_books.py
 ```
+
 Hoặc thủ công:
+
 ```bash
 python manage.py shell
 ```
+
 ```python
 from books.models import Book
 
@@ -194,10 +216,13 @@ exit()
 ## Truy cập
 
 ### Web Application (Gateway)
+
 **URL**: http://localhost:8005/
+
 - Trang chủ, đăng ký, đăng nhập, xem sách, giỏ hàng
 
 ### Django Admin Panels
+
 - **Customer Service**: http://localhost:8002/admin/
   - Username: admin@bookstore.com
   - Password: admin123
@@ -214,6 +239,7 @@ exit()
   - Quản lý: Carts, Cart Items
 
 ### REST APIs
+
 - **Customer API**: http://localhost:8002/api/customers/
 - **Book API**: http://localhost:8003/api/books/
 - **Cart API**: http://localhost:8004/api/carts/
@@ -223,6 +249,7 @@ exit()
 ### Customer Service (Port 8002)
 
 #### Register
+
 ```http
 POST /api/customers/register/
 Content-Type: application/json
@@ -235,6 +262,7 @@ Content-Type: application/json
 ```
 
 #### Login
+
 ```http
 POST /api/customers/login/
 Content-Type: application/json
@@ -246,11 +274,13 @@ Content-Type: application/json
 ```
 
 #### Get Customer
+
 ```http
 GET /api/customers/{customer_id}/
 ```
 
 #### List Customers
+
 ```http
 GET /api/customers/
 ```
@@ -258,16 +288,19 @@ GET /api/customers/
 ### Book Service (Port 8003)
 
 #### List Books
+
 ```http
 GET /api/books/
 ```
 
 #### Get Book Detail
+
 ```http
 GET /api/books/{book_id}/
 ```
 
 #### Update Stock
+
 ```http
 PUT /api/books/{book_id}/stock/
 Content-Type: application/json
@@ -280,11 +313,13 @@ Content-Type: application/json
 ### Cart Service (Port 8004)
 
 #### View Cart
+
 ```http
 GET /api/carts/{customer_id}/
 ```
 
 #### Add to Cart
+
 ```http
 POST /api/carts/{customer_id}/
 Content-Type: application/json
@@ -296,11 +331,13 @@ Content-Type: application/json
 ```
 
 #### Remove Item
+
 ```http
 DELETE /api/carts/items/{item_id}/
 ```
 
 #### Update Item Quantity
+
 ```http
 PUT /api/carts/items/{item_id}/update/
 Content-Type: application/json
@@ -311,6 +348,7 @@ Content-Type: application/json
 ```
 
 ## Đặc điểm Microservices
+
 - ✅ Mỗi service có database riêng
 - ✅ Giao tiếp qua REST API
 - ✅ Có thể scale độc lập
@@ -321,11 +359,13 @@ Content-Type: application/json
 ## Troubleshooting
 
 ### Service không khởi động
+
 - Kiểm tra port đã được sử dụng chưa
 - Kiểm tra MySQL đã chạy chưa
 - Kiểm tra database đã tạo chưa
 
 ### Lỗi kết nối giữa Gateway và Services
+
 - Đảm bảo tất cả 4 services đang chạy
 - Kiểm tra port trong `gateway/web/views.py`:
   - Customer: localhost:8002
@@ -333,6 +373,7 @@ Content-Type: application/json
   - Cart: localhost:8004
 
 ### Reset database
+
 ```bash
 # Cho từng service
 cd <service-folder>
@@ -341,6 +382,7 @@ python manage.py migrate
 ```
 
 ## Technology Stack
+
 - **Framework**: Django 5.2.10, Django REST Framework 3.16.1
 - **Database**: MySQL 8.0 (3 separate databases)
 - **Communication**: REST API (requests library)
