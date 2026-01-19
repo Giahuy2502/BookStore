@@ -81,7 +81,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'book_db',
         'USER': 'root',
-        'PASSWORD': '24102004dz',
+        'PASSWORD': '',
         'HOST': 'localhost',
         'PORT': '3306',
     }
