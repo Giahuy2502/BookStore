@@ -19,6 +19,8 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('books/', include('books.urls')),
     path('cart/', include('cart.urls')),
+    path('employees/', include('employees.urls')),
+    path('orders/', include('orders.urls')),
     path('api/', include(router.urls)),
     path('api-auth/', include('rest_framework.urls')),
 ]

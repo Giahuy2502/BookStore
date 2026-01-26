@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block title %}Giỏ Hàng - BookStore{% endblock %}
+
+{% block content %}
+<div class="cart-container">
+    <h2>🛒 Giỏ Hàng Của Bạn</h2>
+    
+    {% if cart_items %}
+        <div class="cart-content">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Sách</th>
+                        <th>Giá</th>
+                        <th>Số Lượng</th>
+                        <th>Tổng</th>
+                        <th>Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'book_detail' item.book.id %}">{{ item.book.title }}</a>
+                                <br><small>{{ item.book.author }}</small>
+                            </td>
+                            <td>{{ item.book.price|floatformat:2 }} VNĐ</td>
+                            <td>
+                                <form method="post" action="{% url 'update_cart_item' item.id %}" class="quantity-form">
+                                    {% csrf_token %}
+                                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="100">
+                                    <button type="submit" class="btn-update">Cập Nhật</button>
+                                </form>
+                            </td>
+                            <td class="item-total">{{ item.book.price|floatformat:2 }} × {{ item.quantity }} = <strong>{{ item.total_price|floatformat:2 }} VNĐ</strong></td>
+                            <td>
+                                <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-danger">Xóa</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="cart-summary">
+                <div class="summary-box">
+                    <h3>Tóm Tắt Giỏ Hàng</h3>
+                    <div class="summary-row">
+                        <span>Tổng Sản Phẩm:</span>
+                        <strong>{{ total_items }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tổng Giá:</span>
+                        <strong>{{ cart_total|floatformat:2 }} VNĐ</strong>
+                    </div>
+                    
+                    <a href="{% url 'checkout' %}" class="btn btn-checkout">💳 Tiến Hành Thanh Toán</a>
+                    <a href="{% url 'book_list' %}" class="btn btn-secondary">← Tiếp Tục Mua Sắm</a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-cart">
+            <p>😕 Giỏ hàng của bạn đang trống</p>
+            <a href="{% url 'book_list' %}" class="btn">Xem Sách & Mua Hàng</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .cart-container {
+        padding: 30px 0;
+    }
+    
+    .cart-container h2 {
+        font-size: 28px;
+        margin-bottom: 30px;
+        color: #1a7f7e;
+    }
+    
+    .cart-content {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 30px;
+    }
+    
+    .cart-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .cart-table thead {
+        background: #f8f9fa;
+        border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .cart-table th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .cart-table td {
+        padding: 15px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .cart-table a {
+        color: #1a7f7e;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    
+    .cart-table a:hover {
+        text-decoration: underline;
+    }
+    
+    .cart-table small {
+        color: #666;
+    }
+    
+    .quantity-form {
+        display: flex;
+        gap: 5px;
+    }
+    
+    .quantity-form input {
+        width: 60px;
+        padding: 6px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    
+    .btn-update {
+        padding: 6px 12px;
+        background: #1a7f7e;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    
+    .btn-update:hover {
+        background: #0d4d4c;
+    }
+    
+    .item-total {
+        color: #e74c3c;
+        font-weight: 600;
+    }
+    
+    .btn-danger {
+        background: #e74c3c;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 12px;
+    }
+    
+    .btn-danger:hover {
+        background: #c0392b;
+    }
+    
+    .cart-summary {
+        position: sticky;
+        top: 20px;
+        height: fit-content;
+    }
+    
+    .summary-box {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .summary-box h3 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        color: #333;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .summary-row:last-child {
+        border-bottom: 2px solid #1a7f7e;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+        font-size: 18px;
+        font-weight: 700;
+    }
+    
+    .btn-checkout {
+        width: 100%;
+        padding: 14px;
+        background: #27ae60;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        margin-bottom: 10px;
+        text-decoration: none;
+        text-align: center;
+        display: block;
+    }
+    
+    .btn-checkout:hover {
+        background: #229954;
+        transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+        width: 100%;
+        padding: 12px;
+        background: #f0f0f0;
+        color: #333;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        text-decoration: none;
+        text-align: center;
+        display: block;
+        font-weight: 600;
+    }
+    
+    .btn-secondary:hover {
+        background: #e8e8e8;
+    }
+    
+    .empty-cart {
+        text-align: center;
+        padding: 60px 30px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        color: #999;
+    }
+    
+    .empty-cart p {
+        font-size: 18px;
+        margin-bottom: 20px;
+    }
+    
+    .empty-cart .btn {
+        background: #1a7f7e;
+        color: white;
+        padding: 12px 30px;
+    }
+    
+    @media (max-width: 768px) {
+        .cart-content {
+            grid-template-columns: 1fr;
+        }
+        
+        .cart-summary {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+
+{% block title %}Sách Gợi Ý - BookStore{% endblock %}
+
+{% block content %}
+<div class="recommendations-container">
+    <div class="recommendations-header">
+        <h1>💡 Sách Gợi Ý Cho Bạn</h1>
+        <p class="subtitle">Những cuốn sách được chọn đặc biệt dựa trên sở thích của bạn</p>
+    </div>
+    
+    {% if is_personalized %}
+        <div class="recommendation-info personalized">
+            <span class="badge">✨ Gợi ý cá nhân hóa</span>
+            <p>Dựa trên lịch sử mua hàng và đánh giá của bạn</p>
+        </div>
+    {% else %}
+        <div class="recommendation-info popular">
+            <span class="badge">🔥 Những sách đang hot</span>
+            <p>Những cuốn sách được đánh giá cao nhất trên hệ thống</p>
+        </div>
+    {% endif %}
+    
+    {% if books %}
+        <div class="recommendations-grid">
+            {% for book in books %}
+                <div class="recommendation-card">
+                    <div class="book-image">
+                        <span class="book-icon">📖</span>
+                        <div class="rating-badge">
+                            {% if book.average_rating %}
+                                <span class="stars">⭐{{ book.average_rating|floatformat:1 }}</span>
+                            {% else %}
+                                <span class="no-rating">Chưa đánh giá</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="book-content">
+                        <h3><a href="{% url 'book_detail' book.id %}">{{ book.title }}</a></h3>
+                        <p class="author">{{ book.author }}</p>
+                        <p class="category">{{ book.category.name }}</p>
+                        
+                        <div class="book-stats">
+                            <span class="price">💰 {{ book.price|floatformat:2 }} VNĐ</span>
+                            {% if book.stock > 0 %}
+                                <span class="stock">📦 {{ book.stock }} có sẵn</span>
+                            {% else %}
+                                <span class="no-stock">Hết hàng</span>
+                            {% endif %}
+                        </div>
+                        
+                        <p class="description">{{ book.description|truncatewords:15 }}</p>
+                    </div>
+                    
+                    <div class="card-actions">
+                        <a href="{% url 'book_detail' book.id %}" class="btn btn-view">Chi Tiết</a>
+                        {% if book.stock > 0 %}
+                            <a href="{% url 'add_to_cart' book.id %}" class="btn btn-cart">🛒 Thêm Giỏ</a>
+                        {% else %}
+                            <button class="btn btn-unavailable" disabled>Hết hàng</button>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-recommendations">
+            <p>Không tìm thấy gợi ý nào phù hợp</p>
+            <a href="{% url 'book_list' %}" class="btn">Xem Tất Cả Sách</a>
+        </div>
+    {% endif %}
+    
+    <div class="back-link">
+        <a href="{% url 'book_list' %}" class="btn btn-secondary">← Quay Lại Danh Sách</a>
+    </div>
+</div>
+
+<style>
+    .recommendations-container {
+        padding: 40px 0;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .recommendations-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .recommendations-header h1 {
+        font-size: 32px;
+        color: #1a7f7e;
+        margin: 0 0 10px 0;
+    }
+    
+    .subtitle {
+        color: #666;
+        font-size: 16px;
+        margin: 0;
+    }
+    
+    /* Recommendation Info */
+    .recommendation-info {
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .recommendation-info.personalized {
+        background: #e3f2fd;
+        border-left: 4px solid #1a7f7e;
+    }
+    
+    .recommendation-info.popular {
+        background: #fff3e0;
+        border-left: 4px solid #ff9800;
+    }
+    
+    .badge {
+        font-weight: 700;
+        font-size: 14px;
+    }
+    
+    .recommendation-info p {
+        margin: 0;
+        color: #555;
+        font-size: 14px;
+    }
+    
+    /* Recommendations Grid */
+    .recommendations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+    
+    .recommendation-card {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .recommendation-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+    
+    .book-image {
+        position: relative;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        height: 180px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 60px;
+    }
+    
+    .rating-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stars {
+        color: #ffc107;
+        font-weight: 700;
+        font-size: 13px;
+    }
+    
+    .no-rating {
+        color: #999;
+        font-size: 12px;
+    }
+    
+    .book-content {
+        padding: 20px;
+        flex: 1;
+    }
+    
+    .book-content h3 {
+        margin: 0 0 8px 0;
+        font-size: 16px;
+    }
+    
+    .book-content h3 a {
+        color: #1a7f7e;
+        text-decoration: none;
+    }
+    
+    .book-content h3 a:hover {
+        text-decoration: underline;
+    }
+    
+    .author {
+        color: #666;
+        font-size: 14px;
+        margin: 4px 0;
+    }
+    
+    .category {
+        display: inline-block;
+        background: #e3f2fd;
+        color: #1a7f7e;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        margin: 8px 0;
+    }
+    
+    .book-stats {
+        display: flex;
+        gap: 12px;
+        margin: 12px 0;
+        padding: 12px 0;
+        border-top: 1px solid #f0f0f0;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 13px;
+    }
+    
+    .price {
+        color: #e74c3c;
+        font-weight: 700;
+    }
+    
+    .stock {
+        color: #27ae60;
+        font-weight: 600;
+    }
+    
+    .no-stock {
+        color: #e74c3c;
+        font-weight: 600;
+    }
+    
+    .description {
+        color: #666;
+        font-size: 13px;
+        line-height: 1.5;
+        margin: 12px 0;
+    }
+    
+    .card-actions {
+        padding: 12px;
+        display: flex;
+        gap: 8px;
+        border-top: 1px solid #f0f0f0;
+        background: #fafafa;
+    }
+    
+    .card-actions .btn {
+        flex: 1;
+        padding: 10px;
+        text-align: center;
+        font-size: 13px;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-view {
+        background: #1a7f7e;
+        color: white;
+    }
+    
+    .btn-cart {
+        background: #27ae60;
+        color: white;
+    }
+    
+    .btn-unavailable {
+        background: #bbb;
+        color: white;
+        cursor: not-allowed;
+    }
+    
+    .btn-view:hover,
+    .btn-cart:hover {
+        opacity: 0.9;
+    }
+    
+    /* No Recommendations */
+    .no-recommendations {
+        text-align: center;
+        padding: 60px 30px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        color: #999;
+    }
+    
+    .no-recommendations p {
+        font-size: 18px;
+        margin-bottom: 20px;
+    }
+    
+    .no-recommendations .btn {
+        background: #1a7f7e;
+        color: white;
+        padding: 12px 30px;
+        display: inline-block;
+        border-radius: 6px;
+    }
+    
+    /* Back Link */
+    .back-link {
+        text-align: center;
+    }
+    
+    .btn-secondary {
+        background: #666;
+        color: white;
+        padding: 12px 30px;
+        display: inline-block;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+    
+    .btn-secondary:hover {
+        background: #555;
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

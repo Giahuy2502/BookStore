@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Details - BookStore{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1>Order #{{ order.id }}</h1>
+    
+    <div class="card p-4 mb-4">
+        <h3>Order Information</h3>
+        <p><strong>Status:</strong> <span class="badge badge-info">{{ order.status }}</span></p>
+        <p><strong>Total Price:</strong> ${{ order.total_price }}</p>
+        <p><strong>Created:</strong> {{ order.created_at }}</p>
+    </div>
+    
+    <h3>Order Items</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order_items %}
+            <tr>
+                <td>{{ item.book.title }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.price|floatformat:2 }}</td>
+                <td>${{ item.total_price|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    {% if payment %}
+    <div class="card p-4 mb-4">
+        <h3>Payment</h3>
+        <p><strong>Method:</strong> {{ payment.get_payment_method_display }}</p>
+        <p><strong>Status:</strong> <span class="badge badge-warning">{{ payment.status }}</span></p>
+        <p><strong>Amount:</strong> ${{ payment.amount }}</p>
+        {% if payment.transaction_id %}
+        <p><strong>Transaction ID:</strong> {{ payment.transaction_id }}</p>
+        {% endif %}
+        
+        {% if payment.status == 'pending' %}
+        <form method="post" action="{% url 'update_payment' order.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">Complete Payment</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% if shipping %}
+    <div class="card p-4">
+        <h3>Shipping</h3>
+        <p><strong>Method:</strong> {{ shipping.get_shipping_method_display }}</p>
+        <p><strong>Status:</strong> <span class="badge badge-info">{{ shipping.status }}</span></p>
+        <p><strong>Address:</strong> {{ shipping.shipping_address }}</p>
+        {% if shipping.tracking_number %}
+        <p><strong>Tracking Number:</strong> {{ shipping.tracking_number }}</p>
+        {% endif %}
+        {% if shipping.estimated_delivery %}
+        <p><strong>Estimated Delivery:</strong> {{ shipping.estimated_delivery }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    <div class="mt-4">
+        <a href="{% url 'order_history' %}" class="btn btn-secondary">Back to Orders</a>
+    </div>
+</div>
+{% endblock %}

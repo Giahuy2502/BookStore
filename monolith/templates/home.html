@@ -122,14 +122,16 @@
         {% if user.is_authenticated %}
             <p class="greeting">Xin chào, <strong>{{ user.name }}</strong>!</p>
             <div class="buttons">
-                <a href="{% url 'book_list' %}" class="btn btn-primary">Xem sách</a>
-                <a href="{% url 'view_cart' %}" class="btn btn-secondary">Giỏ hàng</a>
-                <a href="{% url 'logout' %}" class="btn btn-secondary">Đăng xuất</a>
+                <a href="{% url 'book_list' %}" class="btn btn-primary">📚 Xem Sách</a>
+                <a href="{% url 'recommendations' %}" class="btn btn-secondary">💡 Sách Gợi Ý</a>
+                <a href="{% url 'view_cart' %}" class="btn btn-secondary">🛒 Giỏ Hàng</a>
+                <a href="{% url 'order_history' %}" class="btn btn-secondary">📦 Đơn Hàng</a>
+                <a href="{% url 'logout' %}" class="btn btn-secondary">👤 Đăng Xuất</a>
             </div>
         {% else %}
             <div class="buttons">
-                <a href="{% url 'login' %}" class="btn btn-primary">Đăng nhập</a>
-                <a href="{% url 'register' %}" class="btn btn-secondary">Đăng ký</a>
+                <a href="{% url 'login' %}" class="btn btn-primary">Đăng Nhập</a>
+                <a href="{% url 'register' %}" class="btn btn-secondary">Đăng Ký</a>
             </div>
         {% endif %}
     </div>

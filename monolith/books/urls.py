@@ -1,6 +1,9 @@
 from django.urls import path
-from . import views  # Import views từ app books
+from . import views
 
 urlpatterns = [
-    path('', views.book_list, name='book_list'),  # Route gốc cho list books (ví dụ: /books/)
+    path('', views.book_list, name='book_list'),
+    path('<int:book_id>/', views.book_detail, name='book_detail'),
+    path('<int:book_id>/rating/', views.add_rating, name='add_rating'),
+    path('recommendations/', views.recommendations, name='recommendations'),
 ]
