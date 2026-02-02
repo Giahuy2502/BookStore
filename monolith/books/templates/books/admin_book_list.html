@@ -1,0 +1,412 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản Lý Sách - Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 32px;
+        border-radius: 12px;
+        margin-bottom: 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    
+    .admin-header-content h1 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    
+    .admin-header-content p {
+        font-size: 14px;
+        opacity: 0.95;
+    }
+    
+    .btn-add-book {
+        background: white;
+        color: #667eea;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn-add-book:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+    }
+    
+    .stat-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    
+    .stat-card h3 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #667eea;
+        margin: 8px 0;
+    }
+    
+    .stat-card p {
+        font-size: 12px;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin: 0;
+    }
+    
+    .search-box {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 32px;
+        display: flex;
+        gap: 12px;
+    }
+    
+    .search-box input {
+        flex: 1;
+        padding: 10px 14px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+    
+    .search-box input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .search-box button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+    
+    .search-box button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .books-table {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+    
+    thead {
+        background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        border-bottom: 2px solid #d1d5db;
+    }
+    
+    thead th {
+        padding: 16px;
+        text-align: left;
+        font-weight: 700;
+        color: #374151;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 12px;
+    }
+    
+    tbody td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    tbody tr:hover {
+        background: #f9fafb;
+    }
+    
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .book-title {
+        font-weight: 600;
+        color: #1f2937;
+    }
+    
+    .book-author {
+        color: #6b7280;
+        font-size: 13px;
+    }
+    
+    .price {
+        color: #059669;
+        font-weight: 600;
+    }
+    
+    .stock-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    .stock-high {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .stock-medium {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .stock-low {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .actions {
+        display: flex;
+        gap: 8px;
+    }
+    
+    .action-btn {
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .edit-btn {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .edit-btn:hover {
+        background: #bfdbfe;
+    }
+    
+    .delete-btn {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .delete-btn:hover {
+        background: #fecaca;
+    }
+    
+    .no-books {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6b7280;
+    }
+    
+    .no-books h3 {
+        font-size: 20px;
+        color: #1f2937;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+    
+    .breadcrumb {
+        margin-bottom: 32px;
+        font-size: 13px;
+    }
+    
+    .breadcrumb a {
+        color: #667eea;
+        text-decoration: none;
+    }
+    
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+    
+    @media (max-width: 768px) {
+        .admin-header {
+            flex-direction: column;
+            text-align: center;
+            align-items: center;
+        }
+        
+        .admin-header-content h1 {
+            font-size: 24px;
+        }
+        
+        .stats-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .search-box {
+            flex-direction: column;
+        }
+        
+        table {
+            font-size: 12px;
+        }
+        
+        thead th {
+            padding: 12px 8px;
+        }
+        
+        tbody td {
+            padding: 10px 8px;
+        }
+        
+        .book-author {
+            display: none;
+        }
+        
+        .actions {
+            flex-direction: column;
+        }
+        
+        .action-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    📚 <a href="{% url 'book_list' %}">Danh Sách Sách</a> / <span>Quản Lý Sách</span>
+</div>
+
+<div class="admin-header">
+    <div class="admin-header-content">
+        <h1>📊 Quản Lý Sách</h1>
+        <p>Quản lý toàn bộ sách trong hệ thống</p>
+    </div>
+    <a href="{% url 'admin_add_book' %}" class="btn-add-book">➕ Thêm Sách Mới</a>
+</div>
+
+<!-- Statistics -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <p>📚 Tổng Sách</p>
+        <h3>{{ total_books }}</h3>
+    </div>
+    <div class="stat-card">
+        <p>⚠️ Hàng Thấp</p>
+        <h3>{{ low_stock_count }}</h3>
+    </div>
+</div>
+
+<!-- Search -->
+{% if not search_query %}
+<div class="search-box">
+    <form method="get" style="display: flex; width: 100%; gap: 12px;">
+        <input type="text" name="q" placeholder="Tìm kiếm sách theo tên hoặc tác giả..." style="flex: 1;">
+        <button type="submit">🔍 Tìm</button>
+    </form>
+</div>
+{% else %}
+<div class="search-box">
+    <form method="get" style="display: flex; width: 100%; gap: 12px;">
+        <input type="text" name="q" placeholder="Tìm kiếm..." value="{{ search_query }}" style="flex: 1;">
+        <button type="submit">🔍 Tìm</button>
+        <a href="{% url 'admin_book_list' %}" style="background: #f3f4f6; color: #374151; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none; white-space: nowrap;">🔄 Reset</a>
+    </form>
+</div>
+{% endif %}
+
+<!-- Books List -->
+{% if books %}
+<div class="books-table">
+    <table>
+        <thead>
+            <tr>
+                <th>Tên Sách</th>
+                <th>Tác Giả</th>
+                <th>Giá</th>
+                <th>Số Lượng</th>
+                <th>Danh Mục</th>
+                <th>Hành Động</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>
+                    <div class="book-title">{{ book.title }}</div>
+                    <div class="book-author">ISBN: {{ book.isbn|default:"N/A" }}</div>
+                </td>
+                <td>{{ book.author }}</td>
+                <td class="price">${{ book.price|floatformat:2 }}</td>
+                <td>
+                    <span class="stock-badge {% if book.stock >= 10 %}stock-high{% elif book.stock >= 5 %}stock-medium{% else %}stock-low{% endif %}">
+                        {{ book.stock }} quyển
+                    </span>
+                </td>
+                <td>{{ book.category.name|default:"Không xác định" }}</td>
+                <td>
+                    <div class="actions">
+                        <a href="/admin/books/book/{{ book.id }}/change/" class="action-btn edit-btn">✏️ Sửa</a>
+                        <a href="/admin/books/book/{{ book.id }}/delete/" class="action-btn delete-btn">🗑️ Xóa</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="books-table">
+    <div class="no-books">
+        <h3>😕 Không tìm thấy sách nào</h3>
+        <p>Không có sách nào trong hệ thống hoặc kết quả tìm kiếm không khớp</p>
+        <a href="{% url 'admin_add_book' %}" class="btn-add-book" style="margin-top: 16px;">➕ Thêm Sách Mới</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -6,7 +6,7 @@
 <style>
     .page-header {
         text-align: center;
-        margin-bottom: 50px;
+        margin-bottom: 40px;
     }
     
     .page-header h2 {
@@ -21,6 +21,142 @@
         color: #666;
         font-size: 16px;
         font-weight: 500;
+    }
+    
+    /* Search & Filter Section */
+    .search-filter-section {
+        background: linear-gradient(135deg, #f8fafb 0%, #f3f4f6 100%);
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 28px;
+        margin-bottom: 40px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    
+    .search-container {
+        margin-bottom: 24px;
+    }
+    
+    .search-container h3 {
+        font-size: 14px;
+        text-transform: uppercase;
+        color: #9ca3af;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+    }
+    
+    .search-form {
+        display: flex;
+        gap: 12px;
+    }
+    
+    .search-form input[type="text"] {
+        flex: 1;
+        padding: 12px 18px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+    
+    .search-form input[type="text"]:focus {
+        outline: none;
+        border-color: #1a7f7e;
+        box-shadow: 0 0 0 3px rgba(26, 127, 126, 0.1);
+    }
+    
+    .search-form button {
+        background: linear-gradient(135deg, #1a7f7e 0%, #0d4d4c 100%);
+        color: white;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        font-size: 14px;
+    }
+    
+    .search-form button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(26, 127, 126, 0.3);
+    }
+    
+    .search-form button:active {
+        transform: translateY(0);
+    }
+    
+    .filters-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+    
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .filter-group h3 {
+        font-size: 14px;
+        text-transform: uppercase;
+        color: #9ca3af;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+    }
+    
+    .filter-group select {
+        padding: 10px 14px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 14px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+    
+    .filter-group select:focus {
+        outline: none;
+        border-color: #1a7f7e;
+        box-shadow: 0 0 0 3px rgba(26, 127, 126, 0.1);
+    }
+    
+    .filter-group select:hover {
+        border-color: #1a7f7e;
+    }
+    
+    .clear-filters {
+        padding: 10px 14px;
+        background: #f3f4f6;
+        color: #374151;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 14px;
+        align-self: flex-end;
+    }
+    
+    .clear-filters:hover {
+        background: #e5e7eb;
+        border-color: #d1d5db;
+    }
+    
+    .search-results {
+        text-align: center;
+        padding: 16px;
+        background: #e8f5e9;
+        border-left: 4px solid #4caf50;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        color: #2e7d32;
+        font-weight: 600;
     }
     
     .books-grid {
@@ -177,15 +313,70 @@
 
 {% block content %}
 <div class="page-header">
-    <h2>Danh Sách Sách</h2>
+    <h2>📚 Danh Sách Sách</h2>
     <p>Khám phá bộ sưu tập của chúng tôi</p>
 </div>
+
+<!-- Search & Filter Section -->
+<div class="search-filter-section">
+    <!-- Search by Title/Author -->
+    <div class="search-container">
+        <h3>🔍 Tìm Kiếm Sách</h3>
+        <form method="get" action="{% url 'book_list' %}" class="search-form">
+            <input type="text" name="q" placeholder="Tìm theo tên sách, tác giả..." value="{{ search_query }}" />
+            <button type="submit">Tìm Kiếm</button>
+        </form>
+    </div>
+    
+    <!-- Category Filter & Sort -->
+    <div class="filters-container">
+        <div class="filter-group">
+            <h3>📂 Danh Mục</h3>
+            <form method="get" action="{% url 'book_list' %}" style="display: flex; gap: 8px;">
+                <select name="category" onchange="this.form.submit()" style="flex: 1;">
+                    <option value="">-- Tất Cả Danh Mục --</option>
+                    {% for category in categories %}
+                        <option value="{{ category.name }}" {% if current_category == category.name %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+        
+        <div class="filter-group">
+            <h3>↕️ Sắp Xếp</h3>
+            <form method="get" action="{% url 'book_list' %}" style="display: flex; gap: 8px;">
+                {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}" />{% endif %}
+                {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}" />{% endif %}
+                <select name="sort" onchange="this.form.submit()" style="flex: 1;">
+                    <option value="title" {% if current_sort == 'title' %}selected{% endif %}>A → Z (Tên Sách)</option>
+                    <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>💰 Giá Thấp → Cao</option>
+                    <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>💰 Giá Cao → Thấp</option>
+                    <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>🆕 Mới Nhất</option>
+                    <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>⭐ Đánh Giá Cao Nhất</option>
+                </select>
+            </form>
+        </div>
+        
+        <div class="filter-group">
+            <h3></h3>
+            <a href="{% url 'book_list' %}" class="clear-filters">🔄 Xóa Bộ Lọc</a>
+        </div>
+    </div>
+</div>
+
+{% if search_query or current_category %}
+    <div class="search-results">
+        🎯 Kết quả tìm kiếm{% if search_query %}: "{{ search_query }}"{% endif %}{% if current_category %} - Danh mục: {{ current_category }}{% endif %} ({{ books.count }} sách)
+    </div>
+{% endif %}
 
 {% if books %}
     <div class="books-grid">
         {% for book in books %}
         <div class="book-card">
-            <div class="book-cover">B</div>
+            <div class="book-cover">📖</div>
             <div class="book-content">
                 <div>
                     <div class="book-title">{{ book.title }}</div>
@@ -209,7 +400,7 @@
                             <form method="post" action="{% url 'add_to_cart' book.id %}">
                                 {% csrf_token %}
                                 <input type="hidden" name="quantity" value="1">
-                                <button type="submit" class="btn">Thêm vào giỏ</button>
+                                <button type="submit" class="btn">🛒 Thêm vào giỏ</button>
                             </form>
                         {% else %}
                             <button class="btn" disabled>Hết hàng</button>
@@ -222,8 +413,14 @@
     </div>
 {% else %}
     <div class="no-books">
-        <h3>Chưa có sách nào</h3>
-        <p>Vui lòng quay lại sau!</p>
+        <h3>😕 Không tìm thấy sách nào</h3>
+        <p>
+            {% if search_query or current_category %}
+                Thử tìm kiếm với từ khóa khác hoặc chọn danh mục khác
+            {% else %}
+                Vui lòng quay lại sau!
+            {% endif %}
+        </p>
     </div>
 {% endif %}
 {% endblock %}

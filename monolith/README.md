@@ -7,6 +7,7 @@
 ## Tính năng
 
 ### Khách Hàng (Customer)
+
 - 👤 **Quản lý người dùng**: Đăng ký, đăng nhập, đăng xuất
 - 📚 **Quản lý sách**: Xem danh sách sách, tìm kiếm sách, xem chi tiết sách
 - ⭐ **Đánh giá & bình luận**: Thêm đánh giá sách, bình luận
@@ -18,11 +19,13 @@
 - 📦 **Lịch sử đơn hàng**: Xem lịch sử và trạng thái đơn hàng
 
 ### Nhân Viên (Employee)
+
 - 📥 **Nhập sách**: Nhập sách mới vào kho
 - 📋 **Quản lý kho**: Xem trạng thái hàng tồn kho
 - 📊 **Lịch sử nhập xuất**: Theo dõi lịch sử nhập/xuất sách
 
 ### Quản Trị (Admin)
+
 - 🔐 **Django Admin**: Quản lý toàn bộ hệ thống tại /admin/
 - 📊 **Quản lý dữ liệu**: Khách hàng, sách, giỏ hàng, đơn hàng, thanh toán, giao hàng, nhân viên, kho
 
@@ -102,6 +105,7 @@ python manage.py createsuperuser
 ```
 
 Hoặc dùng script:
+
 ```bash
 python create_admin.py
 ```
@@ -361,11 +365,13 @@ monolith/
 ### Web Interface
 
 #### Accounts
+
 - `/accounts/register/` - Đăng ký
 - `/accounts/login/` - Đăng nhập
 - `/accounts/logout/` - Đăng xuất
 
 #### Books
+
 - `/books/` - Danh sách sách (hỗ trợ search: `?q=search_term`)
 - `/books/` - Lọc theo danh mục: `?category=category_name`
 - `/books/` - Sắp xếp: `?sort=title|price_low|price_high|newest|rating`
@@ -374,12 +380,14 @@ monolith/
 - `/books/recommendations/` - Gợi ý sách
 
 #### Cart
+
 - `/cart/` - Xem giỏ hàng
 - `/cart/add/<book_id>/` - Thêm sách vào giỏ
 - `/cart/remove/<item_id>/` - Xóa sản phẩm khỏi giỏ
 - `/cart/update/<item_id>/` - Cập nhật số lượng
 
 #### Orders
+
 - `/orders/checkout/` - Trang thanh toán
 - `/orders/place/` - Đặt hàng (POST)
 - `/orders/<order_id>/` - Chi tiết đơn hàng
@@ -387,12 +395,14 @@ monolith/
 - `/orders/<order_id>/payment/` - Xác nhận thanh toán
 
 #### Employees
+
 - `/employees/import/` - Form nhập sách
 - `/employees/import/save/` - Lưu nhập sách (POST)
 - `/employees/logs/` - Lịch sử nhập/xuất
 - `/employees/inventory/` - Trạng thái kho
 
 #### Admin
+
 - `/admin/` - Django Admin
 
 ## Troubleshooting
@@ -446,40 +456,48 @@ python manage.py migrate
 ## Ghi Chú Về Các Tính Năng Mới
 
 ### 1. Tìm Kiếm Sách
+
 - Tìm kiếm theo tiêu đề, tác giả, hoặc mô tả
 - URL: `/books/?q=search_term`
 
 ### 2. Lọc & Sắp Xếp
+
 - Lọc theo danh mục: `/books/?category=category_name`
 - Sắp xếp: theo tiêu đề, giá (thấp/cao), mới nhất, hoặc rating cao nhất
 
 ### 3. Đánh Giá & Bình Luận
+
 - Khách hàng có thể đánh giá sách (1-5 sao)
 - Viết bình luận đánh giá
 - Xem các đánh giá từ khách hàng khác
 - Tính trung bình rating của sách
 
 ### 4. Gợi Ý Sách (Recommendations)
+
 - Gợi ý dựa trên lịch sử mua hàng của khách hàng
 - Nếu chưa có lịch sử, hiển thị những sách được đánh giá cao nhất
 - URL: `/books/recommendations/`
 
 ### 5. Đặt Hàng & Thanh Toán
+
 - Kiểm tra giỏ hàng và thanh toán qua `/orders/checkout/`
 - Chọn phương thức thanh toán: Credit Card, Debit Card, PayPal, Bank Transfer, COD
 - Chọn phương thức giao hàng với chi phí khác nhau
 
 ### 6. Giao Hàng
+
 - Theo dõi trạng thái giao hàng (pending, processing, shipped, in_transit, delivered, failed)
 - Xem tracking number và thời gian dự kiến giao
 - Ghi nhận thời gian giao hàng thực tế
 
 ### 7. Quản Lý Kho (Warehouse)
+
 - Nhân viên có thể nhập sách vào kho tại `/employees/import/`
 - Xem lịch sử nhập/xuất sách tại `/employees/logs/`
 - Xem trạng thái kho và cảnh báo hàng còn lại ít tại `/employees/inventory/`
 
 ### 8. Admin Dashboard
+
 - Quản lý tất cả khách hàng, sách, đơn hàng, thanh toán, giao hàng
 - Quản lý nhân viên và lịch sử kho
 - Xem danh sách ratings và reviews
@@ -489,16 +507,19 @@ python manage.py migrate
 ### Khách Hàng
 
 #### Tìm Kiếm Sách
+
 1. Truy cập `/books/`
 2. Sử dụng ô tìm kiếm hoặc URL params: `?q=python`
 
 #### Đánh Giá Sách
+
 1. Xem chi tiết sách: `/books/<book_id>/`
 2. Scroll xuống phần "Add Rating"
 3. Chọn số sao và viết bình luận
 4. Click "Submit Rating"
 
 #### Mua Hàng Hoàn Chỉnh
+
 1. Xem danh sách sách: `/books/`
 2. Click "Add to Cart" cho các sách muốn mua
 3. Truy cập `/cart/` để xem giỏ
@@ -512,6 +533,7 @@ python manage.py migrate
 ### Nhân Viên
 
 #### Nhập Sách vào Kho
+
 1. Truy cập `/employees/import/`
 2. Chọn sách từ danh sách
 3. Nhập số lượng
@@ -521,10 +543,12 @@ python manage.py migrate
 7. Click "Import"
 
 #### Xem Lịch Sử Nhập/Xuất
+
 1. Truy cập `/employees/logs/`
 2. Xem tất cả hoạt động nhập/xuất/điều chỉnh kho
 
 #### Xem Trạng Thái Kho
+
 1. Truy cập `/employees/inventory/`
 2. Xem số lượng của từng sách
 3. Xem cảnh báo hàng còn lại ít (< 10 quyển)

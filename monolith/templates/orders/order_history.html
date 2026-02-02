@@ -1,38 +1,251 @@
 {% extends 'base.html' %}
 
-{% block title %}Order History - BookStore{% endblock %}
+{% block title %}Lịch Sử Đơn Hàng - BookStore{% endblock %}
+
+{% block extra_css %}
+<style>
+    .orders-header {
+        margin-bottom: 40px;
+    }
+    
+    .orders-header h1 {
+        font-size: 32px;
+        color: #1f2937;
+        margin-bottom: 8px;
+        font-weight: 700;
+    }
+    
+    .orders-header p {
+        color: #6b7280;
+        font-size: 15px;
+    }
+    
+    .orders-container {
+        display: grid;
+        gap: 20px;
+    }
+    
+    .order-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 24px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 24px;
+        align-items: center;
+    }
+    
+    .order-card:hover {
+        border-color: #1a7f7e;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+        transform: translateY(-2px);
+    }
+    
+    .order-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+    }
+    
+    .order-field {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .order-field-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #9ca3af;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+    }
+    
+    .order-field-value {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1f2937;
+    }
+    
+    .order-id {
+        color: #1a7f7e;
+        font-size: 18px;
+    }
+    
+    .order-total {
+        color: #059669;
+        font-size: 20px;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: capitalize;
+        letter-spacing: 0.3px;
+    }
+    
+    .status-pending {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        color: #92400e;
+    }
+    
+    .status-processing {
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        color: #1e40af;
+    }
+    
+    .status-shipped {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #065f46;
+    }
+    
+    .status-delivered {
+        background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+        color: #166534;
+    }
+    
+    .status-cancelled {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        color: #991b1b;
+    }
+    
+    .order-actions {
+        display: flex;
+        gap: 12px;
+        flex-direction: column;
+    }
+    
+    .btn-view {
+        background: linear-gradient(135deg, #1a7f7e 0%, #0d4d4c 100%);
+        color: white;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-align: center;
+        white-space: nowrap;
+    }
+    
+    .btn-view:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(26, 127, 126, 0.3);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 80px 40px;
+    }
+    
+    .empty-state-icon {
+        font-size: 64px;
+        margin-bottom: 24px;
+    }
+    
+    .empty-state h2 {
+        font-size: 24px;
+        color: #1f2937;
+        margin-bottom: 12px;
+        font-weight: 700;
+    }
+    
+    .empty-state p {
+        color: #6b7280;
+        margin-bottom: 24px;
+        font-size: 15px;
+    }
+    
+    .btn-shopping {
+        background: linear-gradient(135deg, #1a7f7e 0%, #0d4d4c 100%);
+        color: white;
+        text-decoration: none;
+        padding: 12px 28px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+    
+    .btn-shopping:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(26, 127, 126, 0.3);
+    }
+    
+    @media (max-width: 768px) {
+        .order-card {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        
+        .order-info {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .order-actions {
+            flex-direction: row;
+            gap: 8px;
+        }
+        
+        .btn-view {
+            flex: 1;
+            padding: 12px 16px;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <h1>Order History</h1>
-    
-    {% if orders %}
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Order ID</th>
-                <th>Status</th>
-                <th>Total</th>
-                <th>Date</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for order in orders %}
-            <tr>
-                <td>#{{ order.id }}</td>
-                <td><span class="badge badge-info">{{ order.status }}</span></td>
-                <td>${{ order.total_price }}</td>
-                <td>{{ order.created_at|date:"Y-m-d" }}</td>
-                <td>
-                    <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-primary">View</a>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p>No orders found. <a href="{% url 'book_list' %}">Start shopping!</a></p>
-    {% endif %}
+<div class="orders-header">
+    <h1>📦 Lịch Sử Đơn Hàng</h1>
+    <p>Xem chi tiết và quản lý các đơn hàng của bạn</p>
 </div>
+
+{% if orders %}
+    <div class="orders-container">
+        {% for order in orders %}
+            <div class="order-card">
+                <div class="order-info">
+                    <div class="order-field">
+                        <span class="order-field-label">Mã Đơn</span>
+                        <span class="order-field-value order-id">#{{ order.id }}</span>
+                    </div>
+                    <div class="order-field">
+                        <span class="order-field-label">Trạng Thái</span>
+                        <span class="status-badge status-{{ order.status|lower }}">{{ order.get_status_display|default:order.status }}</span>
+                    </div>
+                    <div class="order-field">
+                        <span class="order-field-label">Tổng Tiền</span>
+                        <span class="order-field-value order-total">${{ order.total_price|floatformat:2 }}</span>
+                    </div>
+                    <div class="order-field">
+                        <span class="order-field-label">Ngày Đặt</span>
+                        <span class="order-field-value">{{ order.created_at|date:"d/m/Y" }}</span>
+                    </div>
+                </div>
+                <div class="order-actions">
+                    <a href="{% url 'order_detail' order.id %}" class="btn-view">Xem Chi Tiết →</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🛒</div>
+        <h2>Chưa Có Đơn Hàng</h2>
+        <p>Bạn chưa đặt hàng nào. Hãy bắt đầu mua sắm ngay!</p>
+        <a href="{% url 'book_list' %}" class="btn-shopping">🛍️ Bắt Đầu Mua Sắm</a>
+    </div>
+{% endif %}
 {% endblock %}

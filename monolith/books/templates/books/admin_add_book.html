@@ -1,0 +1,378 @@
+{% extends 'base.html' %}
+
+{% block title %}Thêm Sách Mới - Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 12px;
+        margin-bottom: 32px;
+        text-align: center;
+    }
+    
+    .admin-header h1 {
+        font-size: 36px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    
+    .admin-header p {
+        font-size: 16px;
+        opacity: 0.95;
+    }
+    
+    .admin-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .form-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    
+    .form-group {
+        margin-bottom: 24px;
+    }
+    
+    .form-group:last-child {
+        margin-bottom: 0;
+    }
+    
+    .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .required {
+        color: #ff6b6b;
+    }
+    
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 12px 14px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-group textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    .form-row .form-group {
+        margin-bottom: 0;
+    }
+    
+    .form-group small {
+        display: block;
+        margin-top: 6px;
+        color: #6b7280;
+        font-size: 12px;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid #e5e7eb;
+    }
+    
+    .btn-submit {
+        flex: 1;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-cancel {
+        flex: 1;
+        background: #f3f4f6;
+        color: #374151;
+        border: 2px solid #e5e7eb;
+        padding: 14px 28px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn-cancel:hover {
+        background: #e5e7eb;
+        border-color: #d1d5db;
+    }
+    
+    .error-messages {
+        background: #fee2e2;
+        border: 2px solid #fecaca;
+        border-left: 4px solid #ff6b6b;
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 24px;
+    }
+    
+    .error-messages h3 {
+        color: #991b1b;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        margin-top: 0;
+    }
+    
+    .error-messages ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .error-messages li {
+        color: #7c2d12;
+        font-size: 13px;
+        padding: 6px 0;
+    }
+    
+    .error-messages li::before {
+        content: '⚠️ ';
+        margin-right: 8px;
+    }
+    
+    .success-message {
+        background: #d1fae5;
+        border: 2px solid #a7f3d0;
+        border-left: 4px solid #4caf50;
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 24px;
+        color: #065f46;
+        font-weight: 600;
+    }
+    
+    .success-message::before {
+        content: '✅ ';
+        margin-right: 8px;
+    }
+    
+    .info-box {
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 24px;
+        color: #0c4a6e;
+        font-size: 13px;
+    }
+    
+    .info-box strong {
+        display: block;
+        margin-bottom: 8px;
+    }
+    
+    .breadcrumb {
+        margin-bottom: 32px;
+        font-size: 13px;
+    }
+    
+    .breadcrumb a {
+        color: #667eea;
+        text-decoration: none;
+    }
+    
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+    
+    @media (max-width: 768px) {
+        .admin-header {
+            padding: 24px;
+        }
+        
+        .admin-header h1 {
+            font-size: 28px;
+        }
+        
+        .form-card {
+            padding: 20px;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+        
+        .form-row .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    📚 <a href="{% url 'book_list' %}">Danh Sách Sách</a> / 
+    <a href="{% url 'admin_book_list' %}">Quản Lý Sách</a> / 
+    <span>Thêm Sách Mới</span>
+</div>
+
+<div class="admin-header">
+    <h1>📖 Thêm Sách Mới</h1>
+    <p>Nhập thông tin chi tiết của sách để thêm vào danh mục</p>
+</div>
+
+<div class="admin-container">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="success-message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    
+    {% if errors %}
+        <div class="error-messages">
+            <h3>⚠️ Lỗi Xác Thực</h3>
+            <ul>
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+    
+    <div class="info-box">
+        <strong>💡 Hướng Dẫn:</strong>
+        Điền đầy đủ thông tin để thêm sách mới. Các trường đánh dấu <span class="required">*</span> là bắt buộc.
+    </div>
+    
+    <div class="form-card">
+        <form method="post" action="{% url 'admin_add_book' %}">
+            {% csrf_token %}
+            
+            <!-- Basic Info -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="title">Tên Sách <span class="required">*</span></label>
+                    <input type="text" id="title" name="title" placeholder="Ví dụ: Clean Code" 
+                           value="{{ form_data.title }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="author">Tác Giả <span class="required">*</span></label>
+                    <input type="text" id="author" name="author" placeholder="Ví dụ: Robert C. Martin" 
+                           value="{{ form_data.author }}" required>
+                </div>
+            </div>
+            
+            <!-- Description -->
+            <div class="form-group">
+                <label for="description">Mô Tả</label>
+                <textarea id="description" name="description" 
+                          placeholder="Nhập mô tả chi tiết về sách...">{{ form_data.description }}</textarea>
+                <small>Tối đa 1000 ký tự</small>
+            </div>
+            
+            <!-- Price and Stock -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="price">Giá <span class="required">*</span></label>
+                    <input type="number" id="price" name="price" placeholder="0.00" 
+                           min="0" step="0.01" value="{{ form_data.price }}" required>
+                    <small>VND (Số thập phân tối đa 2 chữ số)</small>
+                </div>
+                <div class="form-group">
+                    <label for="stock">Số Lượng <span class="required">*</span></label>
+                    <input type="number" id="stock" name="stock" placeholder="0" 
+                           min="0" value="{{ form_data.stock }}" required>
+                    <small>Quyển có sẵn</small>
+                </div>
+            </div>
+            
+            <!-- Category -->
+            <div class="form-group">
+                <label for="category">Danh Mục</label>
+                <select id="category" name="category">
+                    <option value="">-- Chọn Danh Mục --</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" 
+                                {% if form_data.category|stringformat:"s" == category.id|stringformat:"s" %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- ISBN and Published Date -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="isbn">ISBN</label>
+                    <input type="text" id="isbn" name="isbn" placeholder="978-3-16-148410-0" 
+                           value="{{ form_data.isbn }}">
+                    <small>13 chữ số (Tùy chọn)</small>
+                </div>
+                <div class="form-group">
+                    <label for="published_date">Năm Xuất Bản</label>
+                    <input type="date" id="published_date" name="published_date" 
+                           value="{{ form_data.published_date }}">
+                </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">➕ Thêm Sách</button>
+                <a href="{% url 'admin_book_list' %}" class="btn-cancel">← Quay Lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
