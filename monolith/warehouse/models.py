@@ -1,30 +1,50 @@
 from django.db import models
 from books.models import Book
 from employees.models import Employee
+from core.models import Address
+
+
+class Warehouse(models.Model):
+    """Warehouse model - kho hàng"""
+    name = models.CharField(max_length=255, unique=True)
+    address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True, blank=True)
+    
+    def __str__(self):
+        return self.name
+
 
 class WarehouseLocation(models.Model):
+    """WarehouseLocation model - vị trí trong kho"""
+    warehouse = models.ForeignKey(Warehouse, on_delete=models.CASCADE, related_name='locations', null=True, blank=True)
     zone = models.CharField(max_length=10)  # A, B, C, etc
     shelf = models.CharField(max_length=10)  # 1, 2, 3, etc
     position = models.CharField(max_length=10)  # A, B, C, etc
     capacity = models.IntegerField()
 
     class Meta:
-        unique_together = ('zone', 'shelf', 'position')
+        unique_together = ('warehouse', 'zone', 'shelf', 'position')
 
     def __str__(self):
-        return f"Zone {self.zone}, Shelf {self.shelf}, Pos {self.position}"
+        return f"{self.warehouse.name} - Zone {self.zone}, Shelf {self.shelf}, Pos {self.position}"
+
 
 class BookInventory(models.Model):
+    """BookInventory model - tồn kho sách"""
     book = models.OneToOneField(Book, on_delete=models.CASCADE)
     location = models.ForeignKey(WarehouseLocation, on_delete=models.SET_NULL, null=True, blank=True)
     quantity_on_hand = models.IntegerField(default=0)
     reorder_level = models.IntegerField(default=10)
     last_counted = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        verbose_name_plural = "Book Inventories"
+
     def __str__(self):
         return f"{self.book.title} - {self.quantity_on_hand} units"
 
+
 class ImportRecord(models.Model):
+    """ImportRecord model - phiếu nhập kho"""
     book = models.ForeignKey(Book, on_delete=models.CASCADE)
     employee = models.ForeignKey(Employee, on_delete=models.SET_NULL, null=True)
     quantity = models.IntegerField()
@@ -38,7 +58,9 @@ class ImportRecord(models.Model):
     def __str__(self):
         return f"Import: {self.quantity} x {self.book.title}"
 
+
 class StockAdjustment(models.Model):
+    """StockAdjustment model - điều chỉnh tồn kho"""
     REASON_CHOICES = [
         ('damage', 'Damage'),
         ('loss', 'Loss/Theft'),
@@ -57,3 +79,4 @@ class StockAdjustment(models.Model):
 
     def __str__(self):
         return f"Adjustment: {self.book.title} ({self.quantity_change})"
+

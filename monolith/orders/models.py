@@ -2,7 +2,18 @@ from django.db import models
 from accounts.models import Customer
 from books.models import Book
 
+
+class Coupon(models.Model):
+    """Coupon model - mã giảm giá"""
+    code = models.CharField(max_length=50, unique=True)
+    coupon_code = models.CharField(max_length=255, unique=True)
+    
+    def __str__(self):
+        return self.code
+
+
 class Order(models.Model):
+    """Order model - đơn hàng"""
     STATUS_CHOICES = [
         ('pending', 'Pending'),
         ('processing', 'Processing'),
@@ -20,7 +31,21 @@ class Order(models.Model):
     def __str__(self):
         return f"Order #{self.id} - {self.customer.email}"
 
+
+class OrderCoupon(models.Model):
+    """OrderCoupon model - áp dụng coupon cho order"""
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='order_coupons')
+    coupon = models.ForeignKey(Coupon, on_delete=models.CASCADE, related_name='order_coupons')
+    
+    class Meta:
+        unique_together = ('order', 'coupon')
+    
+    def __str__(self):
+        return f"Order #{self.order.id} - Coupon {self.coupon.code}"
+
+
 class OrderItem(models.Model):
+    """OrderItem model - sản phẩm trong đơn hàng"""
     order = models.ForeignKey(Order, on_delete=models.CASCADE)
     book = models.ForeignKey(Book, on_delete=models.PROTECT)
     quantity = models.IntegerField()
@@ -33,7 +58,20 @@ class OrderItem(models.Model):
     def __str__(self):
         return f"{self.quantity} x {self.book.title}"
 
+
+class OrderRefund(models.Model):
+    """OrderRefund model - hoàn tiền đơn hàng"""
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='refunds')
+    refund = models.DecimalField(max_digits=12, decimal_places=2)
+    reason = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return f"Refund for Order #{self.order.id} - ${self.refund}"
+
+
 class Payment(models.Model):
+    """Payment model - thanh toán"""
     PAYMENT_METHOD_CHOICES = [
         ('credit_card', 'Credit Card'),
         ('debit_card', 'Debit Card'),
@@ -60,7 +98,9 @@ class Payment(models.Model):
     def __str__(self):
         return f"Payment for Order #{self.order.id} - {self.status}"
 
+
 class Shipping(models.Model):
+    """Shipping model - giao hàng (updated with Shipper relationship)"""
     SHIPPING_METHOD_CHOICES = [
         ('standard', 'Standard Shipping (5-7 days)'),
         ('express', 'Express Shipping (2-3 days)'),
@@ -78,6 +118,7 @@ class Shipping(models.Model):
     ]
     
     order = models.OneToOneField(Order, on_delete=models.CASCADE)
+    shipper = models.ForeignKey('logistics.Shipper', on_delete=models.SET_NULL, null=True, blank=True, related_name='shipments')
     shipping_method = models.CharField(max_length=50, choices=SHIPPING_METHOD_CHOICES, default='standard')
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='pending')
     shipping_address = models.TextField()
@@ -90,3 +131,5 @@ class Shipping(models.Model):
 
     def __str__(self):
         return f"Shipping for Order #{self.order.id} - {self.status}"
+
+

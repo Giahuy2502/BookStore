@@ -39,11 +39,13 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'django_filters',
+    'core',
     'accounts',
     'books',
     'cart',
     'employees',
     'orders',
+    'logistics',
     'warehouse',
 ]
 
