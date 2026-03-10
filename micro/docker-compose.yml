@@ -1,0 +1,271 @@
+version: '3.9'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: bookstore-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-init.sql:/docker-entrypoint-initdb.d/mysql-init.sql
+
+  customer-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/customer-service
+    command: sh -c "python manage.py makemigrations customers; python manage.py migrate; python manage.py runserver 0.0.0.0:8002"
+    environment:
+      DB_NAME: customer_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+      CART_SERVICE_URL: http://cart-service:8004/api/carts
+    depends_on:
+      - mysql
+    ports:
+      - "8002:8002"
+
+  book-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/book-service
+    command: sh -c "python manage.py makemigrations books; python manage.py migrate; python manage.py runserver 0.0.0.0:8003"
+    environment:
+      DB_NAME: book_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+    depends_on:
+      - mysql
+    ports:
+      - "8003:8003"
+
+  cart-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/cart-service
+    command: sh -c "python manage.py makemigrations carts; python manage.py migrate; python manage.py runserver 0.0.0.0:8004"
+    environment:
+      DB_NAME: cart_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+    depends_on:
+      - mysql
+    ports:
+      - "8004:8004"
+
+  order-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/order-service
+    command: sh -c "python manage.py makemigrations orders; python manage.py migrate; python manage.py runserver 0.0.0.0:8006"
+    environment:
+      DB_NAME: order_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+      BOOK_SERVICE_URL: http://book-service:8003/api/books
+      PAY_SERVICE_URL: http://pay-service:8008/api/payments
+      SHIP_SERVICE_URL: http://ship-service:8007/api/shipments
+    depends_on:
+      - mysql
+      - book-service
+      - pay-service
+      - ship-service
+    ports:
+      - "8006:8006"
+
+  ship-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/ship-service
+    command: sh -c "python manage.py makemigrations ships; python manage.py migrate; python manage.py runserver 0.0.0.0:8007"
+    environment:
+      DB_NAME: ship_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+    depends_on:
+      - mysql
+    ports:
+      - "8007:8007"
+
+  pay-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/pay-service
+    command: sh -c "python manage.py makemigrations payments; python manage.py migrate; python manage.py runserver 0.0.0.0:8008"
+    environment:
+      DB_NAME: pay_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+    depends_on:
+      - mysql
+    ports:
+      - "8008:8008"
+
+  staff-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/staff-service
+    command: sh -c "python manage.py makemigrations staff; python manage.py migrate; python manage.py runserver 0.0.0.0:8009"
+    environment:
+      DB_NAME: staff_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+      BOOK_SERVICE_URL: http://book-service:8003/api/books
+    depends_on:
+      - mysql
+      - book-service
+    ports:
+      - "8009:8009"
+
+  comment-rate-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/comment-rate-service
+    command: sh -c "python manage.py makemigrations comments; python manage.py migrate; python manage.py runserver 0.0.0.0:8010"
+    environment:
+      DB_NAME: comment_rate_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+    depends_on:
+      - mysql
+    ports:
+      - "8010:8010"
+
+  catalog-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/catalog-service
+    command: sh -c "python manage.py makemigrations catalog; python manage.py migrate; python manage.py runserver 0.0.0.0:8011"
+    environment:
+      DB_NAME: catalog_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+      BOOK_SERVICE_URL: http://book-service:8003/api/books
+    depends_on:
+      - mysql
+      - book-service
+    ports:
+      - "8011:8011"
+
+  recommender-ai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/recommender-ai-service
+    command: sh -c "python manage.py makemigrations recommender; python manage.py migrate; python manage.py runserver 0.0.0.0:8012"
+    environment:
+      DB_NAME: recommender_ai_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+      BOOK_SERVICE_URL: http://book-service:8003/api/books
+      COMMENT_RATE_SERVICE_URL: http://comment-rate-service:8010/api/ratings
+    depends_on:
+      - mysql
+      - book-service
+      - comment-rate-service
+    ports:
+      - "8012:8012"
+
+  manager-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/manager-service
+    command: sh -c "python manage.py makemigrations managers; python manage.py migrate; python manage.py runserver 0.0.0.0:8013"
+    environment:
+      DB_NAME: manager_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+      CUSTOMER_SERVICE_URL: http://customer-service:8002/api/customers
+      BOOK_SERVICE_URL: http://book-service:8003/api/books
+      ORDER_SERVICE_URL: http://order-service:8006/api/orders
+    depends_on:
+      - mysql
+      - customer-service
+      - book-service
+      - order-service
+    ports:
+      - "8013:8013"
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/api-gateway
+    command: sh -c "python manage.py migrate; python manage.py runserver 0.0.0.0:8014"
+    environment:
+      DB_NAME: api_gateway_db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: mysql
+      DB_PORT: 3306
+      CUSTOMER_SERVICE_URL: http://customer-service:8002/api/customers
+      CATALOG_SERVICE_URL: http://catalog-service:8011/api/catalog
+      CART_SERVICE_URL: http://cart-service:8004/api/carts
+      ORDER_SERVICE_URL: http://order-service:8006/api/orders
+      COMMENT_RATE_SERVICE_URL: http://comment-rate-service:8010/api/ratings
+      RECOMMENDER_SERVICE_URL: http://recommender-ai-service:8012/api/recommender
+    depends_on:
+      - mysql
+      - customer-service
+      - catalog-service
+      - cart-service
+      - order-service
+      - comment-rate-service
+      - recommender-ai-service
+    ports:
+      - "8014:8014"
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    working_dir: /app/gateway
+    command: sh -c "python manage.py migrate; python manage.py runserver 0.0.0.0:8005"
+    environment:
+      CUSTOMER_SERVICE_URL: http://customer-service:8002/api/customers
+      BOOK_SERVICE_URL: http://book-service:8003/api/books
+      CART_SERVICE_URL: http://cart-service:8004/api/carts
+    depends_on:
+      - customer-service
+      - book-service
+      - cart-service
+    ports:
+      - "8005:8005"
+
+volumes:
+  mysql_data:

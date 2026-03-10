@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}Orders - BookStore{% endblock %}
+
+{% block extra_css %}
+<style>
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+    }
+
+    .title {
+        color: #1a7f7e;
+        font-size: 34px;
+        font-weight: 700;
+    }
+
+    .order-list {
+        display: grid;
+        gap: 14px;
+    }
+
+    .order-card {
+        border: 1px solid #e5eaf0;
+        border-radius: 12px;
+        padding: 18px;
+        background: #fff;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .order-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .order-id {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .badge.processing { background: #e1f5fe; color: #0369a1; }
+    .badge.pending { background: #fff7d6; color: #92400e; }
+    .badge.failed { background: #fee2e2; color: #b91c1c; }
+    .badge.default { background: #eef2f7; color: #374151; }
+
+    .order-meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .meta-item {
+        background: #f7fbfb;
+        border: 1px solid #e4f0ef;
+        border-radius: 10px;
+        padding: 10px;
+    }
+
+    .meta-label {
+        font-size: 12px;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+    }
+
+    .meta-value {
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+    }
+
+    .items-table th,
+    .items-table td {
+        border-bottom: 1px solid #f0f2f5;
+        padding: 10px 6px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .items-table th {
+        color: #6b7280;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .empty {
+        border: 1px dashed #d5dde6;
+        border-radius: 12px;
+        padding: 30px;
+        text-align: center;
+        color: #6b7280;
+        background: #fff;
+    }
+
+    @media (max-width: 860px) {
+        .title {
+            font-size: 28px;
+        }
+
+        .order-meta {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h2 class="title">Lịch sử đơn hàng</h2>
+    <a href="{% url 'books' %}" class="btn btn-secondary">Tiếp tục mua sắm</a>
+</div>
+
+{% if orders %}
+    <div class="order-list">
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-top">
+                <div class="order-id">Đơn hàng #{{ order.id }}</div>
+                <span class="badge {% if order.status == 'processing' %}processing{% elif order.status == 'pending' %}pending{% elif order.status == 'failed' %}failed{% else %}default{% endif %}">
+                    {{ order.status }}
+                </span>
+            </div>
+
+            <div class="order-meta">
+                <div class="meta-item">
+                    <div class="meta-label">Thanh toán</div>
+                    <div class="meta-value">{{ order.payment_method }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Vận chuyển</div>
+                    <div class="meta-value">{{ order.shipping_method }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Tổng tiền</div>
+                    <div class="meta-value">${{ order.total_price }}</div>
+                </div>
+            </div>
+
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Book ID</th>
+                        <th>Số lượng</th>
+                        <th>Đơn giá</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                    <tr>
+                        <td>#{{ item.book_id }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ item.price }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty">
+        <h3 style="margin-bottom:8px; color:#1a7f7e;">Bạn chưa có đơn hàng nào</h3>
+        <p style="margin-bottom:14px;">Hãy thêm vài cuốn sách vào giỏ để bắt đầu mua sắm.</p>
+        <a href="{% url 'books' %}" class="btn">Xem danh sách sách</a>
+    </div>
+{% endif %}
+{% endblock %}

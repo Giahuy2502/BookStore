@@ -3,6 +3,8 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.contrib.auth import authenticate
 from django.contrib.auth.hashers import check_password
+from django.conf import settings
+import requests
 from .models import Customer
 from .serializers import CustomerSerializer, RegisterSerializer, LoginSerializer
 
@@ -12,6 +14,11 @@ def register(request):
     serializer = RegisterSerializer(data=request.data)
     if serializer.is_valid():
         customer = serializer.save()
+        cart_service = getattr(settings, 'CART_SERVICE_URL', 'http://localhost:8004/api/carts')
+        try:
+            requests.post(f'{cart_service}/{customer.id}/', json={"quantity": 0}, timeout=3)
+        except requests.RequestException:
+            pass
         return Response({
             'id': customer.id,
             'name': customer.name,

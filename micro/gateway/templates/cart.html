@@ -162,6 +162,11 @@
                     <span class="item-quantity">Số lượng: {{ item.quantity }}</span>
                     <span class="item-price">${{ item.book.price }}</span>
                 </div>
+                <form method="post" action="{% url 'update_cart_item' item.id %}" style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+                    {% csrf_token %}
+                    <input type="number" min="1" name="quantity" value="{{ item.quantity }}" style="width:90px; padding:8px; border:1px solid #ddd; border-radius:6px;" />
+                    <button type="submit" class="btn btn-secondary" style="padding:8px 12px;">Cập nhật</button>
+                </form>
             </div>
             <div class="item-subtotal">
                 ${{ item.total }}
@@ -179,8 +184,28 @@
             <span>Tổng cộng:</span>
             <span>${{ total_price }}</span>
         </div>
+        <form method="post" action="{% url 'place_order' %}" style="margin-top:16px; background: rgba(255,255,255,0.08); padding:14px; border-radius:8px;">
+            {% csrf_token %}
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                <select name="payment_method" style="padding:10px; border-radius:6px; border:none;">
+                    <option value="credit_card">Credit Card</option>
+                    <option value="paypal">PayPal</option>
+                    <option value="bank_transfer">Bank Transfer</option>
+                    <option value="cod">COD</option>
+                </select>
+                <select name="shipping_method" style="padding:10px; border-radius:6px; border:none;">
+                    <option value="standard">Standard</option>
+                    <option value="express">Express</option>
+                    <option value="overnight">Overnight</option>
+                    <option value="local_pickup">Local Pickup</option>
+                </select>
+            </div>
+            <input name="shipping_address" required placeholder="Địa chỉ giao hàng" style="width:100%; padding:10px; border:none; border-radius:6px; margin-bottom:10px;" />
+            <button type="submit" class="btn" style="width:100%;">Đặt hàng ngay</button>
+        </form>
         <div class="action-buttons">
             <a href="{% url 'books' %}" class="btn btn-secondary" style="flex: 1; text-align: center;">Tiếp tục mua sắm</a>
+            <a href="{% url 'orders_history' %}" class="btn btn-secondary" style="flex: 1; text-align: center;">Xem đơn hàng</a>
         </div>
     </div>
 {% else %}

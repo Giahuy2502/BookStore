@@ -1,390 +1,105 @@
-# Microservices Architecture - BookStore
+# BÀI TẬP_05 – Triển khai Microservice Học thuật (BookStore)
 
-## Kiến trúc
+## 1) Mục tiêu
+Phân rã BookStore monolith thành hệ thống microservices bằng **Django REST Framework**, giao tiếp **REST nội bộ**, triển khai bằng **Docker Compose**, mỗi service có **database MySQL độc lập**.
 
-Hệ thống gồm 3 microservices độc lập và 1 Gateway:
+## 2) Danh sách dịch vụ (đã có trong thư mục `micro`)
 
-### 1. Customer Service (Port 8002)
+1. `customer-service` (8002)
+2. `book-service` (8003)
+3. `cart-service` (8004)
+4. `order-service` (8006)
+5. `ship-service` (8007)
+6. `pay-service` (8008)
+7. `staff-service` (8009)
+8. `comment-rate-service` (8010)
+9. `catalog-service` (8011)
+10. `recommender-ai-service` (8012)
+11. `manager-service` (8013)
+12. `api-gateway` (8014)
 
-- **Database**: customer_db
-- **Chức năng**: Quản lý tài khoản người dùng
-- **APIs**:
-  - POST `/api/customers/register/` - Đăng ký
-  - POST `/api/customers/login/` - Đăng nhập
-  - GET `/api/customers/<id>/` - Thông tin customer
-  - GET `/api/customers/` - Danh sách customers
+Ngoài ra có `gateway` (8005) giữ web UI theo chủ đề monolith để demo luồng người dùng.
 
-### 2. Book Service (Port 8003)
+## 3) Đáp ứng yêu cầu chức năng
 
-- **Database**: book_db
-- **Chức năng**: Quản lý danh mục sách
-- **APIs**:
-  - GET `/api/books/` - Danh sách sách
-  - GET `/api/books/<id>/` - Chi tiết sách
-  - PUT `/api/books/<id>/stock/` - Cập nhật tồn kho
+### 3.1 Đăng ký khách hàng tự động tạo giỏ hàng
+- `customer-service` endpoint `POST /api/customers/register/`
+- Sau khi tạo customer thành công, service gọi REST sang `cart-service` để tạo cart rỗng.
 
-### 3. Cart Service (Port 8004)
+### 3.2 Nhân viên quản lý sách
+- `staff-service`:
+  - `POST /api/staff/books/` tạo sách
+  - `PUT /api/staff/books/<book_id>/` cập nhật sách
+  - `PUT /api/staff/books/<book_id>/stock/` cập nhật tồn kho
+- Các thao tác này gọi REST vào `book-service`.
 
-- **Database**: cart_db
-- **Chức năng**: Quản lý giỏ hàng
-- **APIs**:
-  - GET `/api/carts/<customer_id>/` - Xem giỏ hàng
-  - POST `/api/carts/<customer_id>/` - Thêm vào giỏ
-  - DELETE `/api/carts/items/<item_id>/` - Xóa item
-  - PUT `/api/carts/items/<item_id>/update/` - Cập nhật số lượng
+### 3.3 Khách hàng quản lý giỏ hàng
+- `cart-service`:
+  - `GET /api/carts/<customer_id>/`
+  - `POST /api/carts/<customer_id>/` (thêm item hoặc tạo cart rỗng)
+  - `PUT /api/carts/items/<item_id>/update/`
+  - `DELETE /api/carts/items/<item_id>/`
 
-### 4. Gateway (Port 8005)
+### 3.4 Đặt hàng kích hoạt thanh toán và vận chuyển
+- `order-service`:
+  - `POST /api/orders/place/`
+  - `GET /api/orders/customer/<customer_id>/`
+- Khi đặt hàng, service gọi REST:
+  - `pay-service` để tạo payment
+  - `ship-service` để tạo shipment
+  - `book-service` để trừ tồn kho
 
-- **Chức năng**: Web interface gọi các microservices
-- **Công nghệ**: Django + Requests library
-- **URL**: http://localhost:8005/
+### 3.5 Đánh giá sách
+- `comment-rate-service`:
+  - `POST /api/ratings/`
+  - `GET /api/ratings/?book_id=<id>`
 
-## Cách chạy
+## 4) Yêu cầu kỹ thuật
+- Django REST Framework: ✅
+- REST call giữa dịch vụ: ✅
+- Docker Compose: ✅ (`docker-compose.yml`)
+- Database độc lập: ✅ (mỗi service dùng DB riêng trong MySQL)
 
-### Cách 1: Tự động (Recommended)
+## 5) Database (giống định hướng monolith)
+Các DB được khởi tạo tự động từ `mysql-init.sql`:
 
+- `customer_db`
+- `book_db`
+- `cart_db`
+- `order_db`
+- `ship_db`
+- `pay_db`
+- `staff_db`
+- `manager_db`
+- `catalog_db`
+- `comment_rate_db`
+- `recommender_ai_db`
+- `api_gateway_db`
+
+> Cách đặt bảng và trường dữ liệu giữ cùng domain nghiệp vụ với monolith: customer, book, cart, order, payment, shipping, rating, recommendation...
+
+## 6) Chạy toàn bộ hệ thống bằng Docker
+
+### 6.1 Build + Run
 ```bash
-cd c:\assignment_01\micro
-start_all_services.bat
+cd micro
+docker compose up --build
 ```
 
-### Cách 2: Thủ công
-
-Mở 4 terminal riêng biệt:
-
-```bash
-# Terminal 1 - Customer Service
-cd c:\assignment_01\micro\customer-service
-python manage.py runserver 8002
-
-# Terminal 2 - Book Service
-cd c:\assignment_01\micro\book-service
-python manage.py runserver 8003
-
-# Terminal 3 - Cart Service
-cd c:\assignment_01\micro\cart-service
-python manage.py runserver 8004
-
-# Terminal 4 - Gateway
-cd c:\assignment_01\micro\gateway
-python manage.py runserver 8005
-```
-
-## Thiết lập lần đầu
-
-### 1. Cài đặt dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 2. Tạo databases trong MySQL
-
-```sql
-CREATE DATABASE customer_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE DATABASE book_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE DATABASE cart_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-
-### 3. Cấu hình database password
-
-Mở các file settings và thay đổi password nếu cần:
-
-- `customer-service/customer_service/settings.py`
-- `book-service/book_service/settings.py`
-- `cart-service/cart_service/settings.py`
-
-Tìm section `DATABASES` và thay đổi `PASSWORD`:
-
-```python
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'xxx_db',
-        'USER': 'root',
-        'PASSWORD': '',  # Thay đổi thành password MySQL của bạn
-        'HOST': 'localhost',
-        'PORT': '3306',
-    }
-}
-```
-
-### 4. Chạy migrations cho từng service
-
-```bash
-# Customer Service
-cd customer-service
-python manage.py migrate
-cd ..
-
-# Book Service
-cd book-service
-python manage.py migrate
-cd ..
-
-# Cart Service
-cd cart-service
-python manage.py migrate
-cd ..
-
-# Gateway
-cd gateway
-python manage.py migrate
-cd ..
-```
-
-### 5. Populate dữ liệu mẫu
-
-#### Tạo superuser cho Customer Service
-
-```bash
-cd customer-service
-python manage.py shell
-```
-
-Trong shell:
-
-```python
-from customers.models import Customer
-from django.contrib.auth.hashers import make_password
-
-admin = Customer.objects.create(
-    name='Admin',
-    email='admin@bookstore.com',
-    password=make_password('admin123'),
-    is_staff=True,
-    is_superuser=True
-)
-print(f'Created superuser: {admin.email}')
-exit()
-```
-
-#### Tạo superuser cho Book Service
-
-```bash
-cd book-service
-python manage.py createsuperuser --username admin --email admin@bookstore.com
-# Password: admin123
-```
-
-#### Tạo superuser cho Cart Service
-
-```bash
-cd cart-service
-python manage.py createsuperuser --username admin --email admin@bookstore.com
-# Password: admin123
-```
-
-#### Populate sách vào Book Service
-
-```bash
-cd book-service
-python populate_books.py
-```
-
-Hoặc thủ công:
-
-```bash
-python manage.py shell
-```
-
-```python
-from books.models import Book
-
-books_data = [
-    {'title': 'Clean Code', 'author': 'Robert C. Martin', 'price': 32.00, 'stock': 10},
-    {'title': 'Design Patterns', 'author': 'Gang of Four', 'price': 45.00, 'stock': 8},
-    {'title': 'The Pragmatic Programmer', 'author': 'Andrew Hunt', 'price': 40.00, 'stock': 12},
-    {'title': 'Introduction to Algorithms', 'author': 'Thomas H. Cormen', 'price': 65.00, 'stock': 5},
-    {'title': 'Head First Design Patterns', 'author': 'Eric Freeman', 'price': 38.00, 'stock': 15},
-    {'title': 'Refactoring', 'author': 'Martin Fowler', 'price': 42.00, 'stock': 9},
-    {'title': 'Python Crash Course', 'author': 'Eric Matthes', 'price': 30.00, 'stock': 20},
-    {'title': 'Effective Python', 'author': 'Brett Slatkin', 'price': 35.00, 'stock': 11},
-    {'title': 'JavaScript: The Good Parts', 'author': 'Douglas Crockford', 'price': 28.00, 'stock': 14},
-    {'title': "You Don't Know JS", 'author': 'Kyle Simpson', 'price': 25.00, 'stock': 18},
-    {'title': 'Eloquent JavaScript', 'author': 'Marijn Haverbeke', 'price': 30.00, 'stock': 16},
-    {'title': 'The Art of Computer Programming', 'author': 'Donald Knuth', 'price': 80.00, 'stock': 3},
-]
-
-for book in books_data:
-    Book.objects.create(**book)
-
-print("Created 12 books!")
-exit()
-```
-
-## Truy cập
-
-### Web Application (Gateway)
-
-**URL**: http://localhost:8005/
-
-- Trang chủ, đăng ký, đăng nhập, xem sách, giỏ hàng
-
-### Django Admin Panels
-
-- **Customer Service**: http://localhost:8002/admin/
-  - Username: admin@bookstore.com
-  - Password: admin123
-  - Quản lý: Customers
-
-- **Book Service**: http://localhost:8003/admin/
-  - Username: admin
-  - Password: admin123
-  - Quản lý: Books
-
-- **Cart Service**: http://localhost:8004/admin/
-  - Username: admin
-  - Password: admin123
-  - Quản lý: Carts, Cart Items
-
-### REST APIs
-
-- **Customer API**: http://localhost:8002/api/customers/
-- **Book API**: http://localhost:8003/api/books/
-- **Cart API**: http://localhost:8004/api/carts/
-
-## API Documentation
-
-### Customer Service (Port 8002)
-
-#### Register
-
-```http
-POST /api/customers/register/
-Content-Type: application/json
-
-{
-    "name": "John Doe",
-    "email": "john@example.com",
-    "password": "securepass123"
-}
-```
-
-#### Login
-
-```http
-POST /api/customers/login/
-Content-Type: application/json
-
-{
-    "email": "john@example.com",
-    "password": "securepass123"
-}
-```
-
-#### Get Customer
-
-```http
-GET /api/customers/{customer_id}/
-```
-
-#### List Customers
-
-```http
-GET /api/customers/
-```
-
-### Book Service (Port 8003)
-
-#### List Books
-
-```http
-GET /api/books/
-```
-
-#### Get Book Detail
-
-```http
-GET /api/books/{book_id}/
-```
-
-#### Update Stock
-
-```http
-PUT /api/books/{book_id}/stock/
-Content-Type: application/json
-
-{
-    "quantity": 5
-}
-```
-
-### Cart Service (Port 8004)
-
-#### View Cart
-
-```http
-GET /api/carts/{customer_id}/
-```
-
-#### Add to Cart
-
-```http
-POST /api/carts/{customer_id}/
-Content-Type: application/json
-
-{
-    "book_id": 1,
-    "quantity": 2
-}
-```
-
-#### Remove Item
-
-```http
-DELETE /api/carts/items/{item_id}/
-```
-
-#### Update Item Quantity
-
-```http
-PUT /api/carts/items/{item_id}/update/
-Content-Type: application/json
-
-{
-    "quantity": 3
-}
-```
-
-## Đặc điểm Microservices
-
-- ✅ Mỗi service có database riêng
-- ✅ Giao tiếp qua REST API
-- ✅ Có thể scale độc lập
-- ✅ Có thể deploy riêng lẻ
-- ✅ Loosely coupled architecture
-- ✅ Technology independence (mỗi service có thể dùng tech khác nhau)
-
-## Troubleshooting
-
-### Service không khởi động
-
-- Kiểm tra port đã được sử dụng chưa
-- Kiểm tra MySQL đã chạy chưa
-- Kiểm tra database đã tạo chưa
-
-### Lỗi kết nối giữa Gateway và Services
-
-- Đảm bảo tất cả 4 services đang chạy
-- Kiểm tra port trong `gateway/web/views.py`:
-  - Customer: localhost:8002
-  - Book: localhost:8003
-  - Cart: localhost:8004
-
-### Reset database
-
-```bash
-# Cho từng service
-cd <service-folder>
-python manage.py flush
-python manage.py migrate
-```
-
-## Technology Stack
-
-- **Framework**: Django 5.2.10, Django REST Framework 3.16.1
-- **Database**: MySQL 8.0 (3 separate databases)
-- **Communication**: REST API (requests library)
-- **Gateway Pattern**: API Gateway for web interface
-- **Session Storage**: SQLite (gateway only)
+### 6.2 Truy cập nhanh
+- Web UI gateway: `http://localhost:8005/`
+- API gateway: `http://localhost:8014/api/`
+
+Ví dụ:
+- `POST http://localhost:8014/api/register/`
+- `GET http://localhost:8014/api/books/`
+- `POST http://localhost:8014/api/orders/place/`
+- `POST http://localhost:8014/api/ratings/`
+- `GET http://localhost:8014/api/recommendations/<customer_id>/`
+
+## 7) Chạy local không Docker (tuỳ chọn)
+Bạn có thể chạy từng service bằng `python manage.py runserver <port>` trong thư mục service tương ứng.
+
+## 8) Ghi chú
+- Toàn bộ settings đã hỗ trợ biến môi trường `DB_NAME/DB_USER/DB_PASSWORD/DB_HOST/DB_PORT` để chạy linh hoạt local hoặc Docker.
+- `PyMySQL` đã được thêm trong `requirements.txt` để tương thích MySQL.

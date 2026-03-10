@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Chi tiết sách - BookStore{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 18px;
+    }
+
+    .card {
+        background: #fff;
+        border: 1px solid #e8ecef;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .title {
+        color: #1a7f7e;
+        font-size: 34px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        line-height: 1.2;
+    }
+
+    .meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .meta-item {
+        background: #f7fbfb;
+        border: 1px solid #e6f1f0;
+        border-radius: 10px;
+        padding: 10px 12px;
+    }
+
+    .meta-label {
+        color: #6b7280;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+    }
+
+    .meta-value {
+        color: #111827;
+        font-weight: 700;
+    }
+
+    .actions {
+        margin-top: 16px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .review-title {
+        color: #1a7f7e;
+        font-size: 24px;
+        margin-bottom: 10px;
+    }
+
+    .review-form {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .review-input,
+    .review-select {
+        padding: 10px;
+        border: 1px solid #d5dbe0;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .review-input {
+        flex: 1;
+    }
+
+    .rating-row {
+        border-bottom: 1px solid #f0f0f0;
+        padding: 12px 0;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        background: #e8f7f6;
+        color: #0f6b6b;
+        margin-right: 8px;
+    }
+
+    @media (max-width: 900px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .title {
+            font-size: 28px;
+        }
+
+        .meta {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if book %}
+<div class="detail-grid">
+    <div class="card">
+        <h2 class="title">{{ book.title }}</h2>
+        <div class="meta">
+            <div class="meta-item">
+                <div class="meta-label">Tác giả</div>
+                <div class="meta-value">{{ book.author }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Thể loại</div>
+                <div class="meta-value">{{ book.category|default:"General" }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Giá</div>
+                <div class="meta-value">${{ book.price }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Tồn kho</div>
+                <div class="meta-value">{{ book.stock }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Điểm trung bình</div>
+                <div class="meta-value">{{ avg_rating }}/5</div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <form method="post" action="{% url 'add_to_cart' book.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1" />
+                <button type="submit" class="btn">Thêm vào giỏ</button>
+            </form>
+            <a href="{% url 'books' %}" class="btn btn-secondary">Quay lại danh sách</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 class="review-title">Viết đánh giá</h3>
+        <form method="post" action="{% url 'submit_rating' book.id %}" class="review-form">
+            {% csrf_token %}
+            <select name="rating" class="review-select">
+                <option value="5">5 sao</option>
+                <option value="4">4 sao</option>
+                <option value="3">3 sao</option>
+                <option value="2">2 sao</option>
+                <option value="1">1 sao</option>
+            </select>
+            <input name="review_text" placeholder="Chia sẻ cảm nhận của bạn" class="review-input" />
+            <button type="submit" class="btn" style="width:auto;">Gửi</button>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="margin-top:18px;">
+    <h3 class="review-title">Đánh giá của khách hàng</h3>
+    {% if ratings %}
+        {% for rating in ratings %}
+            <div class="rating-row">
+                <div><span class="badge">{{ rating.rating }}/5</span>Khách hàng #{{ rating.customer_id }}</div>
+                <div style="color:#555; margin-top:4px;">{{ rating.review_text|default:"(Không có bình luận)" }}</div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Chưa có đánh giá nào cho sách này.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

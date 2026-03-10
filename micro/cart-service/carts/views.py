@@ -19,6 +19,10 @@ def cart_view(request, customer_id):
         cart, created = Cart.objects.get_or_create(customer_id=customer_id)
         book_id = request.data.get('book_id')
         quantity = request.data.get('quantity', 1)
+
+        if not book_id:
+            serializer = CartSerializer(cart)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
         
         cart_item, created = CartItem.objects.get_or_create(
             cart=cart,
