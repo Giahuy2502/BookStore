@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Login - BookStore{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 0 auto; border: 1px solid #e6ecf2; border-radius: 12px; padding: 28px; background: #fff;">
+    <h2 style="color:#1a7f7e; margin-bottom: 18px;">Đăng nhập nhân viên</h2>
+    <p style="color:#6b7280; margin-bottom: 16px;">Nhập email nhân viên đã được tạo trong staff-service để truy cập chức năng quản lý sách.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div style="margin-bottom: 14px;">
+            <label for="email" style="display:block; margin-bottom:6px; font-weight:600;">Email nhân viên</label>
+            <input id="email" type="email" name="email" required style="width:100%; padding:11px; border:1px solid #d9e2ec; border-radius:8px;" placeholder="staff@bookstore.com" />
+        </div>
+        <button type="submit" class="btn" style="width:100%;">Đăng nhập Staff</button>
+    </form>
+</div>
+{% endblock %}

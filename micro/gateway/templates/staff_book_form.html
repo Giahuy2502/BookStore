@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Book - Staff{% endblock %}
+
+{% block content %}
+<div style="max-width: 640px; margin: 0 auto; border:1px solid #e7edf4; border-radius:12px; padding:22px; background:#fff;">
+    <h2 style="color:#1a7f7e; margin-bottom:16px;">Chỉnh sửa sách #{{ book.id }}</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label style="display:block; margin-bottom:6px; font-weight:600;">Tên sách</label>
+        <input type="text" name="title" value="{{ book.title }}" required style="width:100%; padding:10px; border:1px solid #d9e2ec; border-radius:8px; margin-bottom:12px;">
+
+        <label style="display:block; margin-bottom:6px; font-weight:600;">Tác giả</label>
+        <input type="text" name="author" value="{{ book.author }}" required style="width:100%; padding:10px; border:1px solid #d9e2ec; border-radius:8px; margin-bottom:12px;">
+
+        <label style="display:block; margin-bottom:6px; font-weight:600;">Thể loại</label>
+        <input type="text" name="category" value="{{ book.category }}" required style="width:100%; padding:10px; border:1px solid #d9e2ec; border-radius:8px; margin-bottom:12px;">
+
+        <label style="display:block; margin-bottom:6px; font-weight:600;">Giá</label>
+        <input type="number" name="price" step="0.01" min="0" value="{{ book.price }}" required style="width:100%; padding:10px; border:1px solid #d9e2ec; border-radius:8px; margin-bottom:12px;">
+
+        <label style="display:block; margin-bottom:6px; font-weight:600;">Tồn kho</label>
+        <input type="number" name="stock" min="0" value="{{ book.stock }}" required style="width:100%; padding:10px; border:1px solid #d9e2ec; border-radius:8px; margin-bottom:18px;">
+
+        <div style="display:flex; gap:10px;">
+            <button class="btn" type="submit">Lưu thay đổi</button>
+            <a class="btn btn-secondary" href="{% url 'staff_books' %}">Quay lại</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

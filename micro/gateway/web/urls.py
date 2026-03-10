@@ -15,4 +15,9 @@ urlpatterns = [
     path('orders/place/', views.place_order, name='place_order'),
     path('orders/', views.orders_history, name='orders_history'),
     path('books/<int:book_id>/rating/', views.submit_rating, name='submit_rating'),
+    path('staff/login/', views.staff_login, name='staff_login'),
+    path('staff/logout/', views.staff_logout, name='staff_logout'),
+    path('staff/books/', views.staff_books, name='staff_books'),
+    path('staff/books/<int:book_id>/edit/', views.staff_book_edit, name='staff_book_edit'),
+    path('staff/books/<int:book_id>/delete/', views.staff_book_delete, name='staff_book_delete'),
 ]

@@ -158,6 +158,12 @@
                     <a href="{% url 'login' %}">Login</a>
                     <a href="{% url 'register' %}">Register</a>
                 {% endif %}
+                {% if request.session.staff_id %}
+                    <a href="{% url 'staff_books' %}">Staff Books</a>
+                    <a href="{% url 'staff_logout' %}">Staff Logout ({{ request.session.staff_name }})</a>
+                {% else %}
+                    <a href="{% url 'staff_login' %}">Staff Login</a>
+                {% endif %}
             </nav>
         </header>
         

@@ -10,6 +10,14 @@ CART_SERVICE = os.getenv('CART_SERVICE_URL', 'http://localhost:8004/api/carts')
 ORDER_SERVICE = os.getenv('ORDER_SERVICE_URL', 'http://localhost:8006/api/orders')
 COMMENT_RATE_SERVICE = os.getenv('COMMENT_RATE_SERVICE_URL', 'http://localhost:8010/api/ratings')
 RECOMMENDER_SERVICE = os.getenv('RECOMMENDER_SERVICE_URL', 'http://localhost:8012/api/recommender')
+STAFF_SERVICE = os.getenv('STAFF_SERVICE_URL', 'http://localhost:8009/api/staff')
+
+
+def _require_staff_session(request):
+    if 'staff_id' not in request.session:
+        messages.warning(request, 'Vui lòng đăng nhập tài khoản nhân viên.')
+        return False
+    return True
 
 
 def home(request):
@@ -63,6 +71,142 @@ def logout_view(request):
     request.session.flush()
     messages.success(request, 'Đã đăng xuất!')
     return redirect('home')
+
+
+def staff_login(request):
+    if request.method == 'POST':
+        email = request.POST.get('email', '').strip().lower()
+        if not email:
+            messages.error(request, 'Vui lòng nhập email nhân viên.')
+            return render(request, 'staff_login.html')
+
+        try:
+            response = requests.get(f'{STAFF_SERVICE}/staff/', timeout=6)
+            if response.status_code != 200:
+                messages.error(request, 'Không thể xác thực nhân viên lúc này.')
+                return render(request, 'staff_login.html')
+
+            staff_members = response.json()
+            staff_user = next(
+                (staff for staff in staff_members if staff.get('email', '').lower() == email and staff.get('is_active', False)),
+                None,
+            )
+
+            if not staff_user:
+                messages.error(request, 'Email này không phải tài khoản nhân viên hợp lệ.')
+                return render(request, 'staff_login.html')
+
+            request.session['staff_id'] = staff_user['id']
+            request.session['staff_name'] = staff_user['name']
+            request.session['staff_email'] = staff_user['email']
+            messages.success(request, f"Xin chào nhân viên {staff_user['name']}!")
+            return redirect('staff_books')
+        except Exception as e:
+            messages.error(request, f'Lỗi kết nối staff-service: {str(e)}')
+
+    return render(request, 'staff_login.html')
+
+
+def staff_logout(request):
+    for key in ['staff_id', 'staff_name', 'staff_email']:
+        if key in request.session:
+            del request.session[key]
+    messages.success(request, 'Đã đăng xuất nhân viên.')
+    return redirect('home')
+
+
+def staff_books(request):
+    if not _require_staff_session(request):
+        return redirect('staff_login')
+
+    query = request.GET.get('q', '').strip()
+    books_list = []
+
+    if request.method == 'POST':
+        payload = {
+            'title': request.POST.get('title', '').strip(),
+            'author': request.POST.get('author', '').strip(),
+            'category': request.POST.get('category', '').strip(),
+            'price': request.POST.get('price', '0').strip(),
+            'stock': request.POST.get('stock', '0').strip(),
+        }
+
+        if not payload['title'] or not payload['author'] or not payload['category']:
+            messages.error(request, 'Tên sách, tác giả và thể loại là bắt buộc.')
+        else:
+            try:
+                create_response = requests.post(f'{STAFF_SERVICE}/books/', json=payload, timeout=6)
+                if create_response.status_code == 201:
+                    messages.success(request, 'Đã thêm sách mới thành công.')
+                    return redirect('staff_books')
+                error_data = create_response.json() if create_response.content else {}
+                messages.error(request, f"Thêm sách thất bại: {error_data}")
+            except Exception as e:
+                messages.error(request, f'Lỗi khi thêm sách: {str(e)}')
+
+    try:
+        params = {'q': query} if query else None
+        response = requests.get(f'{STAFF_SERVICE}/books/', params=params, timeout=6)
+        if response.status_code == 200:
+            books_list = response.json()
+        else:
+            messages.error(request, 'Không thể tải danh sách sách cho nhân viên.')
+    except Exception as e:
+        messages.error(request, f'Lỗi khi tải danh sách sách: {str(e)}')
+
+    return render(request, 'staff_books.html', {'books': books_list, 'query': query})
+
+
+def staff_book_edit(request, book_id):
+    if not _require_staff_session(request):
+        return redirect('staff_login')
+
+    if request.method == 'POST':
+        payload = {
+            'title': request.POST.get('title', '').strip(),
+            'author': request.POST.get('author', '').strip(),
+            'category': request.POST.get('category', '').strip(),
+            'price': request.POST.get('price', '0').strip(),
+            'stock': request.POST.get('stock', '0').strip(),
+        }
+
+        try:
+            update_response = requests.put(f'{STAFF_SERVICE}/books/{book_id}/', json=payload, timeout=6)
+            if update_response.status_code == 200:
+                messages.success(request, f'Đã cập nhật sách #{book_id}.')
+                return redirect('staff_books')
+            error_data = update_response.json() if update_response.content else {}
+            messages.error(request, f"Cập nhật thất bại: {error_data}")
+        except Exception as e:
+            messages.error(request, f'Lỗi khi cập nhật sách: {str(e)}')
+
+    try:
+        response = requests.get(f'{STAFF_SERVICE}/books/{book_id}/', timeout=6)
+        if response.status_code != 200:
+            messages.error(request, 'Không tìm thấy sách cần chỉnh sửa.')
+            return redirect('staff_books')
+        book = response.json()
+    except Exception as e:
+        messages.error(request, f'Lỗi khi tải sách: {str(e)}')
+        return redirect('staff_books')
+
+    return render(request, 'staff_book_form.html', {'book': book, 'is_edit': True})
+
+
+def staff_book_delete(request, book_id):
+    if not _require_staff_session(request):
+        return redirect('staff_login')
+
+    if request.method == 'POST':
+        try:
+            delete_response = requests.delete(f'{STAFF_SERVICE}/books/{book_id}/', timeout=6)
+            if delete_response.status_code == 204:
+                messages.success(request, f'Đã xóa sách #{book_id}.')
+            else:
+                messages.error(request, 'Xóa sách thất bại.')
+        except Exception as e:
+            messages.error(request, f'Lỗi khi xóa sách: {str(e)}')
+    return redirect('staff_books')
 
 
 def books(request):

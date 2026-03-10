@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Book Management - BookStore{% endblock %}
+
+{% block extra_css %}
+<style>
+    .staff-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1.9fr;
+        gap: 18px;
+    }
+
+    .staff-card {
+        border: 1px solid #e5ecf2;
+        border-radius: 12px;
+        padding: 16px;
+        background: #fff;
+    }
+
+    .staff-title {
+        color: #1a7f7e;
+        margin-bottom: 12px;
+    }
+
+    .staff-input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #d9e2ec;
+        margin-bottom: 10px;
+    }
+
+    .book-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .book-table th,
+    .book-table td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid #f0f3f7;
+    }
+
+    .book-table th {
+        font-size: 12px;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+        .staff-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:10px;">
+    <h2 class="staff-title" style="margin:0;">Quản lý sách cho nhân viên</h2>
+    <form method="get" action="{% url 'staff_books' %}" style="display:flex; gap:8px;">
+        <input name="q" value="{{ query }}" class="staff-input" style="margin:0; min-width:230px;" placeholder="Tìm theo tên, tác giả, thể loại" />
+        <button class="btn" type="submit">Tìm</button>
+    </form>
+</div>
+
+<div class="staff-grid">
+    <div class="staff-card">
+        <h3 class="staff-title">Thêm sách mới</h3>
+        <form method="post">
+            {% csrf_token %}
+            <input class="staff-input" name="title" placeholder="Tên sách" required />
+            <input class="staff-input" name="author" placeholder="Tác giả" required />
+            <input class="staff-input" name="category" placeholder="Thể loại" required />
+            <input class="staff-input" name="price" type="number" step="0.01" min="0" placeholder="Giá" required />
+            <input class="staff-input" name="stock" type="number" min="0" placeholder="Tồn kho" required />
+            <button class="btn" type="submit" style="width:100%;">Thêm sách</button>
+        </form>
+    </div>
+
+    <div class="staff-card">
+        <h3 class="staff-title">Danh sách sách hiện có</h3>
+        {% if books %}
+            <div style="overflow-x:auto;">
+                <table class="book-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tên sách</th>
+                            <th>Tác giả</th>
+                            <th>Thể loại</th>
+                            <th>Giá</th>
+                            <th>Tồn kho</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                            <tr>
+                                <td>{{ book.id }}</td>
+                                <td>{{ book.title }}</td>
+                                <td>{{ book.author }}</td>
+                                <td>{{ book.category }}</td>
+                                <td>${{ book.price }}</td>
+                                <td>{{ book.stock }}</td>
+                                <td class="actions">
+                                    <a href="{% url 'staff_book_edit' book.id %}" class="btn btn-secondary" style="padding:7px 11px;">Sửa</a>
+                                    <form method="post" action="{% url 'staff_book_delete' book.id %}" onsubmit="return confirm('Bạn chắc chắn muốn xóa sách này?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger" style="padding:7px 11px;">Xóa</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color:#6b7280;">Chưa có sách nào.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
