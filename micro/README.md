@@ -1,105 +1,134 @@
-# BÀI TẬP_05 – Triển khai Microservice Học thuật (BookStore)
+# BAI TAP 05 - BookStore Microservices
 
-## 1) Mục tiêu
-Phân rã BookStore monolith thành hệ thống microservices bằng **Django REST Framework**, giao tiếp **REST nội bộ**, triển khai bằng **Docker Compose**, mỗi service có **database MySQL độc lập**.
+Tai lieu nay la ban huong dan chay nhanh theo dung luong da debug trong buoi lam viec.
 
-## 2) Danh sách dịch vụ (đã có trong thư mục `micro`)
+## 1) Muc tieu
 
-1. `customer-service` (8002)
-2. `book-service` (8003)
-3. `cart-service` (8004)
-4. `order-service` (8006)
-5. `ship-service` (8007)
-6. `pay-service` (8008)
-7. `staff-service` (8009)
-8. `comment-rate-service` (8010)
-9. `catalog-service` (8011)
-10. `recommender-ai-service` (8012)
-11. `manager-service` (8013)
-12. `api-gateway` (8014)
+Phan ra BookStore monolith thanh he thong microservices dung Django REST Framework, giao tiep REST noi bo, chay bang Docker Compose, moi service co database MySQL rieng.
 
-Ngoài ra có `gateway` (8005) giữ web UI theo chủ đề monolith để demo luồng người dùng.
+## 2) Danh sach service
 
-## 3) Đáp ứng yêu cầu chức năng
+1. customer-service (8002)
+2. book-service (8003)
+3. cart-service (8004)
+4. order-service (8006)
+5. ship-service (8007)
+6. pay-service (8008)
+7. staff-service (8009)
+8. comment-rate-service (8010)
+9. catalog-service (8011)
+10. recommender-ai-service (8012)
+11. manager-service (8013)
+12. api-gateway (8014)
 
-### 3.1 Đăng ký khách hàng tự động tạo giỏ hàng
-- `customer-service` endpoint `POST /api/customers/register/`
-- Sau khi tạo customer thành công, service gọi REST sang `cart-service` để tạo cart rỗng.
+Ngoai ra co gateway (8005) la web UI de demo user flow.
 
-### 3.2 Nhân viên quản lý sách
-- `staff-service`:
-  - `POST /api/staff/books/` tạo sách
-  - `PUT /api/staff/books/<book_id>/` cập nhật sách
-  - `PUT /api/staff/books/<book_id>/stock/` cập nhật tồn kho
-- Các thao tác này gọi REST vào `book-service`.
+## 3) Chay nhanh trong 5 phut (khuyen dung)
 
-### 3.3 Khách hàng quản lý giỏ hàng
-- `cart-service`:
-  - `GET /api/carts/<customer_id>/`
-  - `POST /api/carts/<customer_id>/` (thêm item hoặc tạo cart rỗng)
-  - `PUT /api/carts/items/<item_id>/update/`
-  - `DELETE /api/carts/items/<item_id>/`
+### Buoc 1 - Mo PowerShell va vao thu muc micro
 
-### 3.4 Đặt hàng kích hoạt thanh toán và vận chuyển
-- `order-service`:
-  - `POST /api/orders/place/`
-  - `GET /api/orders/customer/<customer_id>/`
-- Khi đặt hàng, service gọi REST:
-  - `pay-service` để tạo payment
-  - `ship-service` để tạo shipment
-  - `book-service` để trừ tồn kho
-
-### 3.5 Đánh giá sách
-- `comment-rate-service`:
-  - `POST /api/ratings/`
-  - `GET /api/ratings/?book_id=<id>`
-
-## 4) Yêu cầu kỹ thuật
-- Django REST Framework: ✅
-- REST call giữa dịch vụ: ✅
-- Docker Compose: ✅ (`docker-compose.yml`)
-- Database độc lập: ✅ (mỗi service dùng DB riêng trong MySQL)
-
-## 5) Database (giống định hướng monolith)
-Các DB được khởi tạo tự động từ `mysql-init.sql`:
-
-- `customer_db`
-- `book_db`
-- `cart_db`
-- `order_db`
-- `ship_db`
-- `pay_db`
-- `staff_db`
-- `manager_db`
-- `catalog_db`
-- `comment_rate_db`
-- `recommender_ai_db`
-- `api_gateway_db`
-
-> Cách đặt bảng và trường dữ liệu giữ cùng domain nghiệp vụ với monolith: customer, book, cart, order, payment, shipping, rating, recommendation...
-
-## 6) Chạy toàn bộ hệ thống bằng Docker
-
-### 6.1 Build + Run
-```bash
-cd micro
-docker compose up --build
+```powershell
+cd C:\assign1\Assignment_01_v3\micro
 ```
 
-### 6.2 Truy cập nhanh
-- Web UI gateway: `http://localhost:8005/`
-- API gateway: `http://localhost:8014/api/`
+### Buoc 2 - Start Docker Compose
 
-Ví dụ:
-- `POST http://localhost:8014/api/register/`
-- `GET http://localhost:8014/api/books/`
-- `POST http://localhost:8014/api/orders/place/`
-- `POST http://localhost:8014/api/ratings/`
-- `GET http://localhost:8014/api/recommendations/<customer_id>/`
+Neu terminal nhan docker binh thuong:
 
-## 7) Chạy local không Docker (tuỳ chọn)
-Bạn có thể chạy từng service bằng `python manage.py runserver <port>` trong thư mục service tương ứng.
+```powershell
+docker compose up -d --build
+```
 
-## 8) Ghi chú
-- Toàn bộ settings đã hỗ trợ biến môi trường `DB_NAME/DB_USER/DB_PASSWORD/DB_HOST/DB_PORT` để chạy linh hoạt local hoặc Docker.
-- `PyMySQL` đã được thêm trong `requirements.txt` để tương thích MySQL.
+Neu bi loi "docker is not recognized" thi dung duong dan day du:
+
+```powershell
+& "C:\Program Files\Docker\Docker\resources\bin\docker.exe" compose up -d --build
+```
+
+### Buoc 3 - Kiem tra container
+
+```powershell
+& "C:\Program Files\Docker\Docker\resources\bin\docker.exe" compose ps
+```
+
+### Buoc 4 - Nap du lieu sach (bat buoc neu trang Books trong)
+
+```powershell
+& "C:\Program Files\Docker\Docker\resources\bin\docker.exe" compose exec -T book-service python populate_books.py
+```
+
+### Buoc 5 - Tao staff mac dinh (bat buoc neu Staff Login bao email khong hop le)
+
+```powershell
+& "C:\Program Files\Docker\Docker\resources\bin\docker.exe" compose exec -T staff-service python manage.py shell -c "from staff.models import Staff; Staff.objects.get_or_create(email='staff@bookstore.com', defaults={'name':'Default Staff','role':'book_manager','is_active':True}); print('OK')"
+```
+
+## 4) Link truy cap de demo
+
+- Web UI: http://localhost:8005
+- API gateway: http://localhost:8014/api/
+- Staff Login: http://localhost:8005/staff/login/
+
+Tai khoan staff mac dinh:
+
+- Email: staff@bookstore.com
+
+## 5) Kiem tra nhanh he thong
+
+```powershell
+& "C:\Program Files\Docker\Docker\resources\bin\docker.exe" compose exec -T gateway python -c "import requests; urls=['http://customer-service:8002/api/customers/','http://book-service:8003/api/books/','http://cart-service:8004/api/carts/1/','http://order-service:8006/api/orders/','http://ship-service:8007/api/shipments/','http://pay-service:8008/api/payments/','http://staff-service:8009/api/staff/staff/','http://comment-rate-service:8010/api/ratings/','http://catalog-service:8011/api/catalog/books/','http://recommender-ai-service:8012/api/recommender/1/','http://manager-service:8013/api/manager/dashboard/','http://api-gateway:8014/api/books/'];
+for u in urls:
+    try:
+        r=requests.get(u,timeout=8)
+        print(u, r.status_code)
+    except Exception as e:
+        print(u, 'ERROR', e)"
+```
+
+## 6) Loi thuong gap va cach xu ly nhanh
+
+### 6.1 Connection refused den service khac
+
+Nguyen nhan: service vua start, DB chua san sang hoac service chua bind cong xong.
+
+Xu ly:
+
+```powershell
+& "C:\Program Files\Docker\Docker\resources\bin\docker.exe" compose restart customer-service book-service cart-service order-service ship-service pay-service staff-service comment-rate-service catalog-service recommender-ai-service manager-service api-gateway gateway
+```
+
+### 6.2 Staff Login bao "Email nay khong phai tai khoan nhan vien hop le"
+
+Nguyen nhan: staff_db chua co du lieu.
+
+Xu ly: chay lai Buoc 5.
+
+### 6.3 Trang Books hien "Chua co sach nao"
+
+Nguyen nhan: bang books rong.
+
+Xu ly: chay lai Buoc 4.
+
+### 6.4 Build Docker loi do mang (khong resolve duoc registry-1.docker.io)
+
+Nguyen nhan: mang/DNS/proxy.
+
+Xu ly:
+
+1. Kiem tra internet va DNS.
+2. Kiem tra proxy trong Docker Desktop.
+3. Thu lai lenh build sau.
+
+## 7) Dung he thong
+
+```powershell
+& "C:\Program Files\Docker\Docker\resources\bin\docker.exe" compose down
+```
+
+## 8) Doi chieu yeu cau bai 5
+
+- DRF: da co.
+- REST giua cac service: da co.
+- Docker Compose: da co.
+- DB doc lap: da co (customer_db, book_db, cart_db, order_db, ship_db, pay_db, staff_db, manager_db, catalog_db, comment_rate_db, recommender_ai_db, api_gateway_db).
+- Chuc nang chinh: dang ky tao gio, staff quan ly sach, quan ly gio, dat hang + payment + shipping, danh gia sach: da co.

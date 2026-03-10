@@ -260,10 +260,18 @@ services:
       CUSTOMER_SERVICE_URL: http://customer-service:8002/api/customers
       BOOK_SERVICE_URL: http://book-service:8003/api/books
       CART_SERVICE_URL: http://cart-service:8004/api/carts
+      ORDER_SERVICE_URL: http://order-service:8006/api/orders
+      COMMENT_RATE_SERVICE_URL: http://comment-rate-service:8010/api/ratings
+      RECOMMENDER_SERVICE_URL: http://recommender-ai-service:8012/api/recommender
+      STAFF_SERVICE_URL: http://staff-service:8009/api/staff
     depends_on:
       - customer-service
       - book-service
       - cart-service
+      - order-service
+      - comment-rate-service
+      - recommender-ai-service
+      - staff-service
     ports:
       - "8005:8005"
 
