@@ -2,6 +2,9 @@
 
 Tai lieu nay la ban huong dan chay nhanh theo dung luong da debug trong buoi lam viec.
 
+Tai lieu API chi tiet: xem file `API_DOCUMENTATION.md` trong cung thu muc `micro`.
+Tai lieu Technical Report: xem file `TECHNICAL_REPORT.md` trong cung thu muc `micro`.
+
 ## 1) Muc tieu
 
 Phan ra BookStore monolith thanh he thong microservices dung Django REST Framework, giao tiep REST noi bo, chay bang Docker Compose, moi service co database MySQL rieng.
